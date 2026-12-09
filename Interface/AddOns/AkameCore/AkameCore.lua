@@ -6,6 +6,7 @@ local PREFIX = "AKAME_API"
 AkameCore = AkameCore or {}
 AkameCore.State = {
     points = 0,
+    ac = 0,
     total = 0,
     canDaily = 0,
     scaling = 0,
@@ -200,8 +201,8 @@ function AkameCore_Refresh()
         and "Emisario: Ventormenta (Mercaderes) / Dalaran"
         or "Emisario: Orgrimmar (Fuerza) / Entrañas / Dalaran"
     statusBox:SetText(string.format(
-        "Puntos de Voto/Lealtad: |cff22c55e%d VP|r (Histórico: %d)  •  %s\nModo de Mundo: %s (|cff00ffff.modo|r)  •  |cfff59e0b%s|r",
-        st.points, st.total, dailyStr, modeStr, npcLoc
+        "Akame Coins: |cfff59e0b%d AC|r  •  Votos WoW: |cff22c55e%d VP|r  •  %s\nModo: %s (|cff00ffff.modo|r)  •  |cfff59e0b%s|r",
+        st.ac or 0, st.points or 0, dailyStr, modeStr, npcLoc
     ))
 
     local traits = BuildTraitList()
@@ -254,7 +255,7 @@ evt:SetScript("OnEvent", function(self, event, prefix, msg)
     elseif event == "CHAT_MSG_ADDON" and prefix == PREFIX and msg then
         local cmd = msg:match("^([^|]+)")
         if cmd == "STATE" then
-            local _, p, tot, daily, sc, r, c, g, fe = strsplit("|", msg)
+            local _, p, tot, daily, sc, r, c, g, fe, ac = strsplit("|", msg)
             AkameCore.State.points = tonumber(p) or 0
             AkameCore.State.total = tonumber(tot) or 0
             AkameCore.State.canDaily = tonumber(daily) or 0
@@ -263,8 +264,9 @@ evt:SetScript("OnEvent", function(self, event, prefix, msg)
             AkameCore.State.class = tonumber(c) or 0
             AkameCore.State.gender = tonumber(g) or 0
             AkameCore.State.hasFe = tonumber(fe) or 0
+            AkameCore.State.ac = tonumber(ac) or 0
             AkameCore_Refresh()
-            if AkameStore_OnPointsUpdated then AkameStore_OnPointsUpdated(AkameCore.State.points) end
+            if AkameStore_OnPointsUpdated then AkameStore_OnPointsUpdated(AkameCore.State.points, AkameCore.State.ac) end
         end
     end
 end)
