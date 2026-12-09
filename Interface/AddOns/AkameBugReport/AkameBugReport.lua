@@ -7,14 +7,17 @@ local categories = { "Misión", "Hechizo", "NPC", "Mapa", "Otro" }
 local selectedIdx = 1
 
 local frame = CreateFrame("Frame", "AkameBugReportFrame", UIParent)
-frame:SetSize(400, 290)
+frame:SetSize(430, 300)
 frame:SetPoint("CENTER")
+frame:SetFrameStrata("FULLSCREEN_DIALOG")
 frame:SetBackdrop({
-    bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-    tile = true, tileSize = 32, edgeSize = 24,
-    insets = { left = 6, right = 6, top = 6, bottom = 6 }
+    bgFile   = "Interface\\Buttons\\WHITE8x8",
+    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    tile = false, edgeSize = 14,
+    insets = { left = 3, right = 3, top = 3, bottom = 3 },
 })
+frame:SetBackdropColor(0.04, 0.04, 0.06, 0.98)
+frame:SetBackdropBorderColor(0.725, 0.11, 0.11, 1)
 frame:SetMovable(true)
 frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")

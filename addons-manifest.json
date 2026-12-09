@@ -1,50 +1,50 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "addons": [
     {
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "Esencial",
       "required": true,
       "recommended": true,
       "description": "Panel /akame con tus rasgos custom (Fe Inquebrantable, raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
       "downloadUrl": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameCore.zip",
-      "sha256": "5bc56e5fee5a9bc015148a69b9548b077bf474057cc2c0b5a306323bf7e54b2b",
-      "size": 3736
+      "sha256": "463a9586e81c1a348b8046fd394d97cbb3550d1b76d383bf7c96f5faefa56e47",
+      "size": 4031
     },
     {
       "id": "AkameStore",
       "name": "AkameStore (Tienda In-Game)",
       "folder": "AkameStore",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "Esencial",
       "required": true,
       "recommended": true,
       "description": "Tienda in-game /tienda conectada a tus Puntos de Lealtad con entrega instantánea y estética Carmesí/Obsidiana.",
       "downloadUrl": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameStore.zip",
-      "sha256": "bed3903b3c4112264a8cb9e5e0ff284f1940f915ba35b75e4849df09fb4f3830",
-      "size": 2580
+      "sha256": "88db0f84ccaacbf4e6ae512ece2b82a2101b33f0ef4c727586a8cdf216bb56ec",
+      "size": 4209
     },
     {
       "id": "AkameBugReport",
       "name": "AkameBugReport (Reportes a Discord)",
       "folder": "AkameBugReport",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "Esencial",
       "required": true,
       "recommended": true,
       "description": "Reporta bugs in-game (/bug) con mapa, coordenadas y objetivo directo al foro de Discord.",
       "downloadUrl": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameBugReport.zip",
-      "sha256": "c533565d84d0fa39cab9620f3a19ef43c583ffd43091d16f50ec3d1a3fa7d65f",
-      "size": 1943
+      "sha256": "f9d59ed1e9155aa523af9b074277a69e65b9ffab8327276a1506b4c08225b6b2",
+      "size": 1987
     },
     {
       "id": "AkameUI",
       "name": "AkameUI (Port EllesmereUI 3.3.5a)",
       "folder": "AkameUI",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,

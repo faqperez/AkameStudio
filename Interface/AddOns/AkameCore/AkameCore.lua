@@ -17,9 +17,17 @@ AkameCore.State = {
 
 function AkameCore_Send(payload)
     if payload and payload ~= "" then
-        SendChatMessage(".akameapi " .. payload, "SAY")
+        SendChatMessage("#akameapi " .. payload, "SAY")
     end
 end
+
+-- Filtrar mensaje por defecto de AzerothCore en el chat del sistema
+ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(self, event, msg)
+    if msg and (msg:find("This server runs on AzerothCore", 1, true) or msg:find("azerothcore.org", 1, true)) then
+        return true
+    end
+    return false
+end)
 
 local function BuildTraitList()
     local _, raceFile = UnitRace("player")
@@ -102,14 +110,17 @@ end
 
 -- Ventana principal
 local frame = CreateFrame("Frame", "AkameCoreFrame", UIParent)
-frame:SetSize(440, 460)
+frame:SetSize(460, 480)
 frame:SetPoint("CENTER")
+frame:SetFrameStrata("DIALOG")
 frame:SetBackdrop({
-    bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-    tile = true, tileSize = 32, edgeSize = 24,
-    insets = { left = 6, right = 6, top = 6, bottom = 6 }
+    bgFile   = "Interface\\Buttons\\WHITE8x8",
+    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    tile = false, edgeSize = 14,
+    insets = { left = 3, right = 3, top = 3, bottom = 3 },
 })
+frame:SetBackdropColor(0.04, 0.04, 0.06, 0.98)
+frame:SetBackdropBorderColor(0.725, 0.11, 0.11, 1)
 frame:SetMovable(true)
 frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
@@ -155,23 +166,25 @@ end
 
 -- Botones inferiores
 local storeBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-storeBtn:SetSize(120, 26)
+storeBtn:SetSize(124, 26)
 storeBtn:SetPoint("BOTTOMLEFT", 20, 16)
 storeBtn:SetText("Tienda In-Game")
 storeBtn:SetScript("OnClick", function()
+    frame:Hide()
     if AkameStore_Toggle then AkameStore_Toggle() else print("|cffffd100[Akame]:|r Activa el addon AkameStore.") end
 end)
 
 local bugBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-bugBtn:SetSize(120, 26)
+bugBtn:SetSize(124, 26)
 bugBtn:SetPoint("BOTTOM", 0, 16)
 bugBtn:SetText("Reportar Bug")
 bugBtn:SetScript("OnClick", function()
+    frame:Hide()
     if AkameBugReport_Toggle then AkameBugReport_Toggle() else print("|cffffd100[Akame]:|r Activa el addon AkameBugReport.") end
 end)
 
 local syncBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-syncBtn:SetSize(120, 26)
+syncBtn:SetSize(124, 26)
 syncBtn:SetPoint("BOTTOMRIGHT", -20, 16)
 syncBtn:SetText("Actualizar")
 syncBtn:SetScript("OnClick", function() AkameCore_Send("SYNC") end)
@@ -179,10 +192,14 @@ syncBtn:SetScript("OnClick", function() AkameCore_Send("SYNC") end)
 function AkameCore_Refresh()
     local st = AkameCore.State
     local modeStr = (st.scaling == 1) and "|cff00ffffEscalado Dinámico|r" or "|cffffffffNormal 3.3.5a|r"
-    local dailyStr = (st.canDaily == 1) and "|cff00ff00Bono diario disponible|r" or "|cffaaaaaaBono diario reclamado|r"
+    local dailyStr = (st.canDaily == 1) and "|cff22c55eBono diario disponible|r" or "|cff9ca3afBono diario reclamado|r"
+    local faction = UnitFactionGroup("player")
+    local npcLoc = (faction == "Alliance")
+        and "Emisario: Ventormenta (Mercaderes) / Dalaran"
+        or "Emisario: Orgrimmar (Fuerza) / Entrañas / Dalaran"
     statusBox:SetText(string.format(
-        "Puntos de Lealtad: |cff00ff00%d pts|r (Histórico: %d)  •  %s\nModo de Mundo: %s  (escribe |cff00ffff.modo|r para cambiar)",
-        st.points, st.total, dailyStr, modeStr
+        "Puntos de Voto/Lealtad: |cff22c55e%d VP|r (Histórico: %d)  •  %s\nModo de Mundo: %s (|cff00ffff.modo|r)  •  |cfff59e0b%s|r",
+        st.points, st.total, dailyStr, modeStr, npcLoc
     ))
 
     local traits = BuildTraitList()
