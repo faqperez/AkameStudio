@@ -24,9 +24,14 @@ function AkameCore_Send(payload)
     end
 end
 
--- Filtrar mensaje por defecto de AzerothCore en el chat del sistema
+-- Filtrar mensajes técnicos por defecto de AzerothCore y Playerbots en el chat del sistema
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(self, event, msg)
-    if msg and (msg:find("This server runs on AzerothCore", 1, true) or msg:find("azerothcore.org", 1, true)) then
+    if not msg then return false end
+    if msg:find("This server runs", 1, true)
+        or msg:find("azerothcore.org", 1, true)
+        or msg:find("mod-playerbots", 1, true)
+        or msg:find("Playerbots:", 1, true)
+    then
         return true
     end
     return false

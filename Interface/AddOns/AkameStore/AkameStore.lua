@@ -224,6 +224,8 @@ model:SetPoint("TOP", 0, -32)
 model:SetUnit("player")
 local modelFacing = 0
 
+local ApplyItemTo3DModel
+
 local rotLeft = CreateFrame("Button", nil, previewPanel, "UIPanelButtonTemplate")
 rotLeft:SetSize(56, 20)
 rotLeft:SetPoint("TOPLEFT", 10, -288)
@@ -239,8 +241,12 @@ rotReset:SetPoint("TOP", 0, -288)
 rotReset:SetText("Reset")
 rotReset:SetScript("OnClick", function()
     modelFacing = 0
-    model:SetUnit("player")
-    model:SetFacing(0)
+    if selectedItem and ApplyItemTo3DModel then
+        ApplyItemTo3DModel(selectedItem)
+    else
+        model:SetUnit("player")
+        model:SetFacing(0)
+    end
 end)
 
 local rotRight = CreateFrame("Button", nil, previewPanel, "UIPanelButtonTemplate")
@@ -276,17 +282,62 @@ prevHint:SetWidth(184)
 prevHint:SetJustifyH("CENTER")
 prevHint:SetText("Pasa el mouse sobre una tarjeta para ver el tooltip oficial del item.")
 
+-- Mapeo de Item ID -> Creature ID 3D para monturas, mascotas y disfraces en WoW 3.3.5a
+-- (Evita llamar TryOn() sobre objetos no equipables que disparan "No puedes equipar eso")
+local PREVIEW_CREATURES = {
+    [50818] = 38545, -- Riendas de Invencible -> Invincible
+    [49284] = 24004, -- Riendas del Tigre Espectral Presto -> Swift Spectral Tiger
+    [32458] = 19514, -- Cenizas de Al'ar -> Al'ar
+    [49290] = 34655, -- Huevo de Gallo Mágico -> Magic Rooster
+    [49286] = 26164, -- Cohete Abisal X-51 X-TREMO -> X-51 Nether-Rocket X-TREME
+    [49282] = 28363, -- Gran Oso de Batalla -> Big Battle Bear
+    [49343] = 36511, -- Cachorro de Tigre Espectral -> Spectral Tiger Cub
+    [49693] = 36979, -- Mini K.T. -> Lil' K.T.
+    [49665] = 36911, -- Monje Pandaren -> Pandaren Monk
+    [38050] = 27914, -- Traficante de Almas Etéreo -> Ethereal Soul-Trader
+    [33079] = 23754, -- Disfraz de Múrloc -> Murloc Costume
+    [49704] = 11443, -- Ídolo de Ogro Tallado -> Gordok Ogre
+}
+
+local KNOWN_EQUIPPABLES = {
+    [23705] = true, -- Tabardo de la Llama
+    [23709] = true, -- Tabardo de Escarcha
+    [38312] = true, -- Tabardo de Esplendor
+}
+
+ApplyItemTo3DModel = function(item)
+    model:ClearModel()
+    local entry = item and tonumber(item.entry) or 0
+    local creatureId = PREVIEW_CREATURES[entry]
+    if creatureId and model.SetCreature then
+        pcall(function() model:SetCreature(creatureId) end)
+        model:SetFacing(modelFacing)
+        prevHeader:SetText("|cfff59e0bVista Previa 3D (Modelo)|r")
+        return
+    end
+
+    model:SetUnit("player")
+    model:SetFacing(modelFacing)
+
+    if entry > 0 and model.TryOn then
+        local _, _, _, _, _, _, _, _, equipLoc = GetItemInfo(entry)
+        local isEquippable = KNOWN_EQUIPPABLES[entry] or (equipLoc and equipLoc ~= "" and equipLoc ~= "INVTYPE_BAG" and equipLoc ~= "INVTYPE_NON_EQUIP")
+        if isEquippable then
+            prevHeader:SetText("|cfff59e0bVista Previa 3D (Equipado)|r")
+            pcall(function() model:TryOn(entry) end)
+            return
+        end
+    end
+    prevHeader:SetText("|cfff59e0bVista Previa 3D|r")
+end
+
 local function SelectPreviewItem(item)
     if not item then return end
     selectedItem = item
     prevIcon:SetTexture("Interface\\Icons\\" .. item.icon)
     prevName:SetText("|cfff59e0b" .. item.name .. "|r")
     prevDesc:SetText(item.desc .. "\n\n|cff9ca3afID Item: #" .. tostring(item.entry or 0) .. "|r")
-    model:SetUnit("player")
-    model:SetFacing(modelFacing)
-    if item.entry and item.entry > 0 and model.TryOn then
-        pcall(function() model:TryOn(item.entry) end)
-    end
+    ApplyItemTo3DModel(item)
 end
 
 -- Botones de categoría en el sidebar

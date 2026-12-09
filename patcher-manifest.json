@@ -1,65 +1,65 @@
 {
-  "version": "1.8.0",
+  "version": "1.8.2",
   "files": [
     {
       "path": "Data/patch-4.MPQ",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/patch-4.MPQ",
-      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
-      "size": 40840
+      "sha256": "ef2fb3a775403c86ebd7efa1c2f556a4f259b25c84f21a70dd6097043ccf5bb5",
+      "size": 40948
     },
     {
       "path": "Data/esMX/patch-esMX-4.MPQ",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/esMX/patch-esMX-4.MPQ",
-      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
-      "size": 40840
+      "sha256": "ef2fb3a775403c86ebd7efa1c2f556a4f259b25c84f21a70dd6097043ccf5bb5",
+      "size": 40948
     },
     {
       "path": "Data/enUS/patch-enUS-4.MPQ",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/enUS/patch-enUS-4.MPQ",
-      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
-      "size": 40840
+      "sha256": "ef2fb3a775403c86ebd7efa1c2f556a4f259b25c84f21a70dd6097043ccf5bb5",
+      "size": 40948
     },
     {
       "path": "Data/patch-5.MPQ",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/patch-5.MPQ",
-      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
-      "size": 40840
+      "sha256": "ef2fb3a775403c86ebd7efa1c2f556a4f259b25c84f21a70dd6097043ccf5bb5",
+      "size": 40948
     },
     {
       "path": "Data/esMX/patch-esMX-5.MPQ",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/esMX/patch-esMX-5.MPQ",
-      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
-      "size": 40840
+      "sha256": "ef2fb3a775403c86ebd7efa1c2f556a4f259b25c84f21a70dd6097043ccf5bb5",
+      "size": 40948
     },
     {
       "path": "Data/enUS/patch-enUS-5.MPQ",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/enUS/patch-enUS-5.MPQ",
-      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
-      "size": 40840
+      "sha256": "ef2fb3a775403c86ebd7efa1c2f556a4f259b25c84f21a70dd6097043ccf5bb5",
+      "size": 40948
     },
     {
       "path": "Data/patch-Z.MPQ",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/patch-Z.MPQ",
-      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
-      "size": 40840
+      "sha256": "ef2fb3a775403c86ebd7efa1c2f556a4f259b25c84f21a70dd6097043ccf5bb5",
+      "size": 40948
     },
     {
       "path": "Data/esMX/patch-esMX-Z.MPQ",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/esMX/patch-esMX-Z.MPQ",
-      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
-      "size": 40840
+      "sha256": "ef2fb3a775403c86ebd7efa1c2f556a4f259b25c84f21a70dd6097043ccf5bb5",
+      "size": 40948
     },
     {
       "path": "Data/enUS/patch-enUS-Z.MPQ",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/enUS/patch-enUS-Z.MPQ",
-      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
-      "size": 40840
+      "sha256": "ef2fb3a775403c86ebd7efa1c2f556a4f259b25c84f21a70dd6097043ccf5bb5",
+      "size": 40948
     },
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.lua",
-      "sha256": "283d827e20c7d7a661179ddba1b22a954d14789053a65187c6104ec54879f9b1",
-      "size": 11618
+      "sha256": "6d9835743d46a5f3dfe1f6f5c7a7c721e9051d539faf5e24c8e7e8cf341f1237",
+      "size": 11757
     },
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.toc",
@@ -70,8 +70,8 @@
     {
       "path": "Interface/AddOns/AkameStore/AkameStore.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameStore/AkameStore.lua",
-      "sha256": "43e4dd122f95fd4a22e755e320d6cb63ffa1d604f584cddecb14c7f083d95221",
-      "size": 19280
+      "sha256": "23737dde1de123a5ca4de1841f1fee9581302d334be31abc398de4124b092ecc",
+      "size": 21383
     },
     {
       "path": "Interface/AddOns/AkameStore/AkameStore.toc",

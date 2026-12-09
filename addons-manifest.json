@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Port EllesmereUI 3.3.5a)",
       "folder": "AkameUI",
-      "version": "2.5.0",
+      "version": "2.5.1",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
       "description": "Port modular real de EllesmereUI para WoW 3.3.5a con texturas, fuentes y logo oficial Akame (UnitFrames, ActionBars, Castbar, Minimap y panel /akameui).",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "9e47f155cf4b5893a028173435c8dfc78a7ee2a6121780fe634874c3d85c94bc",
-      "size": 469781,
+      "sha256": "6e73be3fe917af5fb9dee69479c12f37ac44263f8ac95890e487eea5344570a0",
+      "size": 470056,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
