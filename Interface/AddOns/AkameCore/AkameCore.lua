@@ -229,13 +229,29 @@ function AkameCore_Toggle()
     end
 end
 
--- Botón en el Minimapa
+-- Botón redondo oficial en el Minimapa (formato circular WoW 3.3.5a)
 local mini = CreateFrame("Button", "AkameCoreMinimapBtn", Minimap)
-mini:SetSize(30, 30)
+mini:SetSize(31, 31)
 mini:SetFrameStrata("MEDIUM")
-mini:SetPoint("TOPLEFT", Minimap, "TOPLEFT", -6, 6)
-mini:SetNormalTexture("Interface\\Icons\\Spell_Holy_ArdentDefender")
-mini:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+mini:SetFrameLevel(8)
+mini:SetPoint("TOPLEFT", Minimap, "TOPLEFT", -4, 4)
+
+local miniBg = mini:CreateTexture(nil, "BACKGROUND")
+miniBg:SetSize(20, 20)
+miniBg:SetPoint("CENTER", 0, 0)
+miniBg:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+
+local miniIcon = mini:CreateTexture(nil, "ARTWORK")
+miniIcon:SetSize(20, 20)
+miniIcon:SetPoint("CENTER", 0, 1)
+SetPortraitToTexture(miniIcon, "Interface\\Icons\\Spell_Holy_ArdentDefender")
+
+local miniBorder = mini:CreateTexture(nil, "OVERLAY")
+miniBorder:SetSize(53, 53)
+miniBorder:SetPoint("TOPLEFT", 0, 0)
+miniBorder:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+
+mini:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
 mini:SetScript("OnClick", AkameCore_Toggle)
 mini:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
