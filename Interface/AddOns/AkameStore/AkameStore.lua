@@ -1,19 +1,22 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- AkameStore — Tienda In-Game conectada al servidor (WoW 3.3.5a)
+-- AkameStore — Tienda In-Game de Akame WoW (Paleta Carmesí/Obsidiana, WoW 3.3.5a)
 -- ─────────────────────────────────────────────────────────────────────────────
 
 local PREFIX = "AKAME_API"
 local catalog = {}
 
 local frame = CreateFrame("Frame", "AkameStoreFrame", UIParent)
-frame:SetSize(480, 440)
+frame:SetSize(540, 500)
 frame:SetPoint("CENTER")
+frame:SetFrameStrata("DIALOG")
 frame:SetBackdrop({
-    bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-    tile = true, tileSize = 32, edgeSize = 24,
-    insets = { left = 6, right = 6, top = 6, bottom = 6 }
+    bgFile   = "Interface\\Buttons\\WHITE8x8",
+    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    tile = false, edgeSize = 14,
+    insets = { left = 3, right = 3, top = 3, bottom = 3 },
 })
+frame:SetBackdropColor(0.04, 0.04, 0.06, 0.97)
+frame:SetBackdropBorderColor(0.725, 0.11, 0.11, 1)
 frame:SetMovable(true)
 frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
@@ -21,45 +24,76 @@ frame:SetScript("OnDragStart", frame.StartMoving)
 frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 frame:Hide()
 
+-- Franja superior carmesí
+local topBar = frame:CreateTexture(nil, "ARTWORK")
+topBar:SetTexture("Interface\\Buttons\\WHITE8x8")
+topBar:SetVertexColor(0.863, 0.149, 0.149, 0.95)
+topBar:SetHeight(3)
+topBar:SetPoint("TOPLEFT", frame, "TOPLEFT", 3, -3)
+topBar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -3, -3)
+
 local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-title:SetPoint("TOP", 0, -16)
-title:SetText("|cffffd100Tienda In-Game|r — Akame WoW")
+title:SetPoint("TOPLEFT", 18, -16)
+title:SetText("|cffdc2626AKAME|r |cffffffffTIENDA IN-GAME|r")
 
 local closeBtn = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
-closeBtn:SetPoint("TOPRIGHT", -6, -6)
+closeBtn:SetPoint("TOPRIGHT", -4, -4)
 
 local balanceText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-balanceText:SetPoint("TOPLEFT", 20, -44)
-balanceText:SetText("Puntos de Lealtad: |cff00ff000 pts|r")
+balanceText:SetPoint("TOPLEFT", 18, -42)
+balanceText:SetText("Puntos de Lealtad: |cff22c55e0 pts|r")
+
+local refreshBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+refreshBtn:SetSize(96, 22)
+refreshBtn:SetPoint("TOPRIGHT", -36, -38)
+refreshBtn:SetText("Actualizar")
+refreshBtn:SetScript("OnClick", function()
+    AkameCore_Send("SYNC")
+    AkameCore_Send("STORE_LIST")
+end)
+
+local emptyText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+emptyText:SetPoint("CENTER", frame, "CENTER", 0, 10)
+emptyText:SetText("|cff9ca3afCargando catálogo de la tienda...|r")
 
 local feedbackText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-feedbackText:SetPoint("BOTTOMLEFT", 20, 18)
-feedbackText:SetWidth(440)
+feedbackText:SetPoint("BOTTOMLEFT", 18, 14)
+feedbackText:SetWidth(504)
 feedbackText:SetJustifyH("LEFT")
 
 local rows = {}
-for i = 1, 7 do
+for i = 1, 8 do
     local row = CreateFrame("Frame", nil, frame)
-    row:SetSize(440, 44)
-    row:SetPoint("TOPLEFT", 20, -74 - (i - 1) * 48)
+    row:SetSize(504, 46)
+    row:SetPoint("TOPLEFT", 18, -72 - (i - 1) * 50)
+    row:SetBackdrop({
+        bgFile   = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Buttons\\WHITE8x8",
+        tile = false, edgeSize = 1,
+        insets = { left = 1, right = 1, top = 1, bottom = 1 },
+    })
+    row:SetBackdropColor(0.09, 0.09, 0.13, 0.95)
+    row:SetBackdropBorderColor(0.22, 0.14, 0.16, 0.9)
 
     local icon = row:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(32, 32)
-    icon:SetPoint("LEFT", 4, 0)
+    icon:SetSize(34, 34)
+    icon:SetPoint("LEFT", 6, 0)
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
     local nameTxt = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    nameTxt:SetPoint("TOPLEFT", icon, "TOPRIGHT", 8, 2)
-    nameTxt:SetWidth(270)
+    nameTxt:SetPoint("TOPLEFT", icon, "TOPRIGHT", 10, -1)
+    nameTxt:SetWidth(335)
     nameTxt:SetJustifyH("LEFT")
 
     local descTxt = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     descTxt:SetPoint("TOPLEFT", nameTxt, "BOTTOMLEFT", 0, -2)
-    descTxt:SetWidth(270)
+    descTxt:SetWidth(335)
     descTxt:SetJustifyH("LEFT")
+    descTxt:SetTextColor(0.75, 0.78, 0.84)
 
     local buyBtn = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-    buyBtn:SetSize(110, 24)
-    buyBtn:SetPoint("RIGHT", -4, 0)
+    buyBtn:SetSize(102, 26)
+    buyBtn:SetPoint("RIGHT", -8, 0)
 
     row.icon, row.nameTxt, row.descTxt, row.buyBtn = icon, nameTxt, descTxt, buyBtn
     row:Hide()
@@ -68,17 +102,23 @@ end
 
 local function RenderCatalog()
     local pts = (AkameCore and AkameCore.State and AkameCore.State.points) or 0
-    balanceText:SetText(string.format("Puntos de Lealtad disponibles: |cff00ff00%d pts|r", pts))
+    balanceText:SetText(string.format("Puntos de Lealtad disponibles: |cff22c55e%d pts|r", pts))
+
+    if #catalog == 0 then
+        emptyText:Show()
+    else
+        emptyText:Hide()
+    end
 
     for i = 1, #rows do
         local item = catalog[i]
         if item then
             rows[i].icon:SetTexture("Interface\\Icons\\" .. item.icon)
-            rows[i].nameTxt:SetText(string.format("|cffffd100[%s]|r %s", item.cat, item.name))
+            rows[i].nameTxt:SetText(string.format("|cfff59e0b[%s]|r |cffffffff%s|r", item.cat, item.name))
             rows[i].descTxt:SetText(item.desc)
             rows[i].buyBtn:SetText(string.format("%d pts", item.price))
             rows[i].buyBtn:SetScript("OnClick", function()
-                feedbackText:SetText("|cffffd100Procesando compra...|r")
+                feedbackText:SetText("|cfff59e0bProcesando compra...|r")
                 AkameCore_Send("STORE_BUY|" .. item.id)
             end)
             rows[i]:Show()
@@ -97,6 +137,7 @@ function AkameStore_Toggle()
         frame:Hide()
     else
         feedbackText:SetText("")
+        RenderCatalog()
         AkameCore_Send("SYNC")
         AkameCore_Send("STORE_LIST")
         frame:Show()
@@ -126,7 +167,7 @@ evt:SetScript("OnEvent", function(self, event, prefix, msg)
         RenderCatalog()
     elseif cmd == "BUY_OK" then
         local _, name, newPts = strsplit("|", msg)
-        feedbackText:SetText("|cff00ff00¡Compra exitosa! Recibiste: " .. (name or "") .. "|r")
+        feedbackText:SetText("|cff22c55e¡Compra exitosa! Recibiste: " .. (name or "") .. "|r")
         if AkameCore and AkameCore.State then
             AkameCore.State.points = tonumber(newPts) or AkameCore.State.points
         end

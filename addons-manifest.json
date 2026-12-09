@@ -1,51 +1,57 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "addons": [
     {
       "id": "AkameCore",
-      "name": "Akame Core (Rasgos y Lealtad)",
-      "version": "1.0.0",
+      "name": "AkameCore (Rasgos y Lealtad)",
+      "folder": "AkameCore",
+      "version": "1.1.0",
       "category": "Esencial",
       "required": true,
-      "description": "Botón en el minimapa y panel (/akame) con todas las pasivas custom (Fe Inquebrantable, Raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
-      "sha256": "157e7ce9637ecc52295da5c22384b5225da8575b44feda8ea548b445bf06b226",
-      "size": 3589,
-      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameCore.zip"
+      "recommended": true,
+      "description": "Panel /akame con tus rasgos custom (Fe Inquebrantable, raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
+      "downloadUrl": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameCore.zip",
+      "sha256": "5bc56e5fee5a9bc015148a69b9548b077bf474057cc2c0b5a306323bf7e54b2b",
+      "size": 3736
     },
     {
       "id": "AkameStore",
-      "name": "Akame Store (Tienda In-Game)",
-      "version": "1.0.0",
+      "name": "AkameStore (Tienda In-Game)",
+      "folder": "AkameStore",
+      "version": "1.1.0",
       "category": "Esencial",
       "required": true,
-      "description": "Tienda dentro del juego (/tienda) conectada al catálogo real de Akame WoW con entrega instantánea por Puntos de Lealtad.",
-      "sha256": "a9eebd996972f722254cc404b6985fee2afbcec7a66bc2b49d4225b61a865563",
-      "size": 2187,
-      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameStore.zip"
+      "recommended": true,
+      "description": "Tienda in-game /tienda conectada a tus Puntos de Lealtad con entrega instantánea y estética Carmesí/Obsidiana.",
+      "downloadUrl": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameStore.zip",
+      "sha256": "bed3903b3c4112264a8cb9e5e0ff284f1940f915ba35b75e4849df09fb4f3830",
+      "size": 2580
     },
     {
       "id": "AkameBugReport",
-      "name": "Akame BugReport (Reporte de Bugs)",
-      "version": "1.0.0",
+      "name": "AkameBugReport (Reportes a Discord)",
+      "folder": "AkameBugReport",
+      "version": "1.1.0",
       "category": "Esencial",
       "required": true,
-      "description": "Reporta errores in-game (/bug) capturando automáticamente tu mapa, coordenadas, nivel, clase y objetivo.",
+      "recommended": true,
+      "description": "Reporta bugs in-game (/bug) con mapa, coordenadas y objetivo directo al foro de Discord.",
+      "downloadUrl": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameBugReport.zip",
       "sha256": "c533565d84d0fa39cab9620f3a19ef43c583ffd43091d16f50ec3d1a3fa7d65f",
-      "size": 1943,
-      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameBugReport.zip"
+      "size": 1943
     },
     {
       "id": "AkameUI",
-      "name": "AkameUI (Fork de EllesmereUI)",
+      "name": "AkameUI (Port EllesmereUI 3.3.5a)",
       "folder": "AkameUI",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
-      "description": "Interfaz oscura oficial de Akame Studio (paleta Carmesí/Obsidiana, logo Akame, marcos oscuros, barra de casteo centrada y panel /akameui). Repo: github.com/faqperez/AkameUI",
+      "description": "Port modular real de EllesmereUI para WoW 3.3.5a con texturas, fuentes y logo oficial Akame (UnitFrames, ActionBars, Castbar, Minimap y panel /akameui).",
       "downloadUrl": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameUI.zip",
-      "sha256": "2d8f30eb3c5aab543e390f95d9acbe476cac9d47d72d99cb9dbc835f77a6ab73",
-      "size": 54087
+      "sha256": "73173306f722435d6d76d9d182df2bcf0e93a6576e3512b22e20e0a1494a63ac",
+      "size": 370383
     }
   ]
 }

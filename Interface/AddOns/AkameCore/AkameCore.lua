@@ -12,12 +12,12 @@ AkameCore.State = {
     race = 0,
     class = 0,
     gender = 0,
+    hasFe = 0,
 }
 
 function AkameCore_Send(payload)
-    local me = UnitName("player")
-    if me then
-        SendAddonMessage(PREFIX, payload, "WHISPER", me)
+    if payload and payload ~= "" then
+        SendChatMessage(".akameapi " .. payload, "SAY")
     end
 end
 
@@ -29,11 +29,19 @@ local function BuildTraitList()
 
     if raceFile == "Scourge" then
         if classFile == "PALADIN" or classFile == "PRIEST" then
-            table.insert(traits, {
-                icon = "Interface\\Icons\\Spell_Holy_ArdentDefender",
-                title = "|cffffd100Fe Inquebrantable|r (Racial Custom)",
-                desc = "Tu dominio de la Luz templa tu cuerpo no-muerto: eres inmune a la vulnerabilidad al daño Sagrado."
-            })
+            if AkameCore.State.hasFe == 1 then
+                table.insert(traits, {
+                    icon = "Interface\\Icons\\Spell_Holy_ArdentDefender",
+                    title = "|cff22c55eFe Inquebrantable|r (Desbloqueada)",
+                    desc = "Superaste la prueba de la Luz: eres inmune a la vulnerabilidad al daño Sagrado y curar ya no quema tu cuerpo."
+                })
+            else
+                table.insert(traits, {
+                    icon = "Interface\\Icons\\Spell_Shadow_RaiseDead",
+                    title = "|cffff5555Prueba de la Luz|r (Fe Inquebrantable bloqueada)",
+                    desc = "Sufres +10% daño Sagrado y quemadura al curar. Completa 'Redescubriendo la Luz' (Aramis Hammerhand, Camposanto) para desbloquear Fe Inquebrantable."
+                })
+            end
         else
             table.insert(traits, {
                 icon = "Interface\\Icons\\Spell_Shadow_RaiseDead",
@@ -227,7 +235,7 @@ evt:SetScript("OnEvent", function(self, event, prefix, msg)
     elseif event == "CHAT_MSG_ADDON" and prefix == PREFIX and msg then
         local cmd = msg:match("^([^|]+)")
         if cmd == "STATE" then
-            local _, p, tot, daily, sc, r, c, g = strsplit("|", msg)
+            local _, p, tot, daily, sc, r, c, g, fe = strsplit("|", msg)
             AkameCore.State.points = tonumber(p) or 0
             AkameCore.State.total = tonumber(tot) or 0
             AkameCore.State.canDaily = tonumber(daily) or 0
@@ -235,6 +243,7 @@ evt:SetScript("OnEvent", function(self, event, prefix, msg)
             AkameCore.State.race = tonumber(r) or 0
             AkameCore.State.class = tonumber(c) or 0
             AkameCore.State.gender = tonumber(g) or 0
+            AkameCore.State.hasFe = tonumber(fe) or 0
             AkameCore_Refresh()
             if AkameStore_OnPointsUpdated then AkameStore_OnPointsUpdated(AkameCore.State.points) end
         end
