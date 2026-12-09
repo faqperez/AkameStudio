@@ -17,7 +17,9 @@ AkameCore.State = {
 
 function AkameCore_Send(payload)
     if payload and payload ~= "" then
-        SendChatMessage("#akameapi " .. payload, "SAY")
+        -- Reemplazar '|' por '~' porque WoW 3.3.5a bloquea '|' literal en SendChatMessage
+        local safe = payload:gsub("|", "~")
+        SendChatMessage("#akameapi " .. safe, "SAY")
     end
 end
 
