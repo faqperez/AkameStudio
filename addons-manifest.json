@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.4.0",
   "addons": [
     {
       "id": "AkameCore",
@@ -35,15 +35,17 @@
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameBugReport.zip"
     },
     {
-      "id": "AkameEllesmereUI",
-      "name": "Akame EllesmereUI (3.3.5a Edition)",
+      "id": "AkameUI",
+      "name": "AkameUI (Fork de EllesmereUI)",
+      "folder": "AkameUI",
       "version": "1.0.0",
-      "category": "Interfaz",
+      "category": "Interfaz / HUD",
       "required": false,
-      "description": "Adaptación minimalista inspirada en EllesmereUI para WoW 3.3.5a: UnitFrames con colores de clase, barra de casteo centrada y minimapa limpio.",
-      "sha256": "acf54e62b1d1aba3c8e2775c4ed97c393b6c0a420a2ebe6521a83dc75a008f28",
-      "size": 1599,
-      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameEllesmereUI.zip"
+      "recommended": true,
+      "description": "Interfaz oscura oficial de Akame Studio (paleta Carmesí/Obsidiana, logo Akame, marcos oscuros, barra de casteo centrada y panel /akameui). Repo: github.com/faqperez/AkameUI",
+      "downloadUrl": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameUI.zip",
+      "sha256": "2d8f30eb3c5aab543e390f95d9acbe476cac9d47d72d99cb9dbc835f77a6ab73",
+      "size": 54087
     }
   ]
 }
