@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cffffd100Akame|r BugReport (Reporte de Bugs)
+## Notes: Reporta bugs in-game (/bug) capturando automáticamente mapa, coordenadas y objetivo.
+## Author: Akame Studio
+## Version: 1.0.0
+## Dependencies: AkameCore
+
+AkameBugReport.lua

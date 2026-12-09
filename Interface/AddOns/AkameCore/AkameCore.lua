@@ -1,0 +1,246 @@
+-- ─────────────────────────────────────────────────────────────────────────────
+-- AkameCore — Panel de Rasgos del Servidor & Puntos de Lealtad (WoW 3.3.5a)
+-- ─────────────────────────────────────────────────────────────────────────────
+
+local PREFIX = "AKAME_API"
+AkameCore = AkameCore or {}
+AkameCore.State = {
+    points = 0,
+    total = 0,
+    canDaily = 0,
+    scaling = 0,
+    race = 0,
+    class = 0,
+    gender = 0,
+}
+
+function AkameCore_Send(payload)
+    local me = UnitName("player")
+    if me then
+        SendAddonMessage(PREFIX, payload, "WHISPER", me)
+    end
+end
+
+local function BuildTraitList()
+    local _, raceFile = UnitRace("player")
+    local _, classFile = UnitClass("player")
+    local sex = UnitSex("player") -- 2=Male, 3=Female
+    local traits = {}
+
+    if raceFile == "Scourge" then
+        if classFile == "PALADIN" or classFile == "PRIEST" then
+            table.insert(traits, {
+                icon = "Interface\\Icons\\Spell_Holy_ArdentDefender",
+                title = "|cffffd100Fe Inquebrantable|r (Racial Custom)",
+                desc = "Tu dominio de la Luz templa tu cuerpo no-muerto: eres inmune a la vulnerabilidad al daño Sagrado."
+            })
+        else
+            table.insert(traits, {
+                icon = "Interface\\Icons\\Spell_Shadow_RaiseDead",
+                title = "|cffcc99ffMaleficio No-Muerto|r (Racial WC3)",
+                desc = "Inmunidad reforzada contra Miedo/Encantamiento, pero recibes +10% de daño Sagrado adicional."
+            })
+        end
+    elseif raceFile == "Dwarf" then
+        table.insert(traits, {
+            icon = "Interface\\Icons\\Spell_Shadow_UnholyStrength",
+            title = "|cff00ccffForma de Piedra — Rey de la Montaña|r (WC3)",
+            desc = "Al activar Forma de Piedra obtienes resistencia mágica adicional durante su efecto."
+        })
+    end
+
+    if classFile == "MAGE" then
+        table.insert(traits, {
+            icon = "Interface\\Icons\\Spell_Arcane_Arcane04",
+            title = "|cffff66ffInestabilidad Arcana|r (Mago Arcano)",
+            desc = "Al lanzar hechizos Arcanos con menos del 25% de maná puedes manifestar un Manáfago hostil."
+        })
+    elseif classFile == "PRIEST" then
+        table.insert(traits, {
+            icon = "Interface\\Icons\\Spell_Holy_HolySmite",
+            title = "|cffffe680Sacerdote Sagrado DPS|r (Spec Alternativa)",
+            desc = "Punición y Fuego Sagrado infligen daño Sagrado adicional y devuelven 4% de maná base."
+        })
+    elseif classFile == "HUNTER" then
+        table.insert(traits, {
+            icon = "Interface\\Icons\\Ability_MeleeDamage",
+            title = "|cff88ff88Cazador Cuerpo a Cuerpo|r (Spec Alternativa)",
+            desc = "Golpe de Raptor y Mordedura de Mangosta infligen daño físico adicional."
+        })
+    end
+
+    if sex == 3 then
+        table.insert(traits, {
+            icon = "Interface\\Icons\\INV_Misc_Herb_07",
+            title = "|cffff99ccAfinidad Artesanal|r (Pasiva de Género)",
+            desc = "Probabilidad adicional al subir Herboristería, Cocina y Sastrería."
+        })
+    else
+        table.insert(traits, {
+            icon = "Interface\\Icons\\Ability_Warrior_InnerRage",
+            title = "|cff99ccffTemple Marcial|r (Pasiva de Género)",
+            desc = "Enfoque marcial clásico en combate cuerpo a cuerpo."
+        })
+    end
+
+    table.insert(traits, {
+        icon = "Interface\\Icons\\Achievement_PVP_A_16",
+        title = "|cffff5555World PvP — Honor y Líderes|r (Global)",
+        desc = "Muertes con Honor otorgan +25 reputación capital (anti-farm 10m). Líderes de facción: +250 rep y misiones repetibles."
+    })
+
+    return traits
+end
+
+-- Ventana principal
+local frame = CreateFrame("Frame", "AkameCoreFrame", UIParent)
+frame:SetSize(440, 460)
+frame:SetPoint("CENTER")
+frame:SetBackdrop({
+    bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+    tile = true, tileSize = 32, edgeSize = 24,
+    insets = { left = 6, right = 6, top = 6, bottom = 6 }
+})
+frame:SetMovable(true)
+frame:EnableMouse(true)
+frame:RegisterForDrag("LeftButton")
+frame:SetScript("OnDragStart", frame.StartMoving)
+frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+frame:Hide()
+
+local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+title:SetPoint("TOP", 0, -16)
+title:SetText("|cffffd100Akame WoW|r — Rasgos del Servidor y Lealtad")
+
+local closeBtn = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+closeBtn:SetPoint("TOPRIGHT", -6, -6)
+
+local statusBox = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+statusBox:SetPoint("TOPLEFT", 20, -48)
+statusBox:SetWidth(400)
+statusBox:SetJustifyH("LEFT")
+
+local rows = {}
+for i = 1, 5 do
+    local row = CreateFrame("Frame", nil, frame)
+    row:SetSize(400, 56)
+    row:SetPoint("TOPLEFT", 20, -96 - (i - 1) * 60)
+
+    local icon = row:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(36, 36)
+    icon:SetPoint("LEFT", 4, 0)
+
+    local t = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    t:SetPoint("TOPLEFT", icon, "TOPRIGHT", 10, 0)
+    t:SetWidth(340)
+    t:SetJustifyH("LEFT")
+
+    local d = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    d:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -2)
+    d:SetWidth(340)
+    d:SetJustifyH("LEFT")
+
+    row.icon, row.title, row.desc = icon, t, d
+    rows[i] = row
+end
+
+-- Botones inferiores
+local storeBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+storeBtn:SetSize(120, 26)
+storeBtn:SetPoint("BOTTOMLEFT", 20, 16)
+storeBtn:SetText("Tienda In-Game")
+storeBtn:SetScript("OnClick", function()
+    if AkameStore_Toggle then AkameStore_Toggle() else print("|cffffd100[Akame]:|r Activa el addon AkameStore.") end
+end)
+
+local bugBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+bugBtn:SetSize(120, 26)
+bugBtn:SetPoint("BOTTOM", 0, 16)
+bugBtn:SetText("Reportar Bug")
+bugBtn:SetScript("OnClick", function()
+    if AkameBugReport_Toggle then AkameBugReport_Toggle() else print("|cffffd100[Akame]:|r Activa el addon AkameBugReport.") end
+end)
+
+local syncBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+syncBtn:SetSize(120, 26)
+syncBtn:SetPoint("BOTTOMRIGHT", -20, 16)
+syncBtn:SetText("Actualizar")
+syncBtn:SetScript("OnClick", function() AkameCore_Send("SYNC") end)
+
+function AkameCore_Refresh()
+    local st = AkameCore.State
+    local modeStr = (st.scaling == 1) and "|cff00ffffEscalado Dinámico|r" or "|cffffffffNormal 3.3.5a|r"
+    local dailyStr = (st.canDaily == 1) and "|cff00ff00Bono diario disponible|r" or "|cffaaaaaaBono diario reclamado|r"
+    statusBox:SetText(string.format(
+        "Puntos de Lealtad: |cff00ff00%d pts|r (Histórico: %d)  •  %s\nModo de Mundo: %s  (escribe |cff00ffff.modo|r para cambiar)",
+        st.points, st.total, dailyStr, modeStr
+    ))
+
+    local traits = BuildTraitList()
+    for i = 1, #rows do
+        local tr = traits[i]
+        if tr then
+            rows[i].icon:SetTexture(tr.icon)
+            rows[i].title:SetText(tr.title)
+            rows[i].desc:SetText(tr.desc)
+            rows[i]:Show()
+        else
+            rows[i]:Hide()
+        end
+    end
+end
+
+function AkameCore_Toggle()
+    if frame:IsShown() then
+        frame:Hide()
+    else
+        AkameCore_Send("SYNC")
+        AkameCore_Refresh()
+        frame:Show()
+    end
+end
+
+-- Botón en el Minimapa
+local mini = CreateFrame("Button", "AkameCoreMinimapBtn", Minimap)
+mini:SetSize(30, 30)
+mini:SetFrameStrata("MEDIUM")
+mini:SetPoint("TOPLEFT", Minimap, "TOPLEFT", -6, 6)
+mini:SetNormalTexture("Interface\\Icons\\Spell_Holy_ArdentDefender")
+mini:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+mini:SetScript("OnClick", AkameCore_Toggle)
+mini:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine("|cffffd100Akame WoW|r", 1, 1, 1)
+    GameTooltip:AddLine("Clic para ver Rasgos del Servidor, Puntos de Lealtad, Tienda y Reporte de Bugs.", 0.85, 0.85, 0.85, true)
+    GameTooltip:Show()
+end)
+mini:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+-- Receptor de eventos
+local evt = CreateFrame("Frame")
+evt:RegisterEvent("PLAYER_ENTERING_WORLD")
+evt:RegisterEvent("CHAT_MSG_ADDON")
+evt:SetScript("OnEvent", function(self, event, prefix, msg)
+    if event == "PLAYER_ENTERING_WORLD" then
+        AkameCore_Send("SYNC")
+    elseif event == "CHAT_MSG_ADDON" and prefix == PREFIX and msg then
+        local cmd = msg:match("^([^|]+)")
+        if cmd == "STATE" then
+            local _, p, tot, daily, sc, r, c, g = strsplit("|", msg)
+            AkameCore.State.points = tonumber(p) or 0
+            AkameCore.State.total = tonumber(tot) or 0
+            AkameCore.State.canDaily = tonumber(daily) or 0
+            AkameCore.State.scaling = tonumber(sc) or 0
+            AkameCore.State.race = tonumber(r) or 0
+            AkameCore.State.class = tonumber(c) or 0
+            AkameCore.State.gender = tonumber(g) or 0
+            AkameCore_Refresh()
+            if AkameStore_OnPointsUpdated then AkameStore_OnPointsUpdated(AkameCore.State.points) end
+        end
+    end
+end)
+
+SLASH_AKAMECORE1 = "/akame"
+SLASH_AKAMECORE2 = "/rasgos"
+SlashCmdList["AKAMECORE"] = AkameCore_Toggle

@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "addons": [
+    {
+      "id": "AkameCore",
+      "name": "Akame Core (Rasgos y Lealtad)",
+      "version": "1.0.0",
+      "category": "Esencial",
+      "required": true,
+      "description": "Botón en el minimapa y panel (/akame) con todas las pasivas custom (Fe Inquebrantable, Raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
+      "sha256": "157e7ce9637ecc52295da5c22384b5225da8575b44feda8ea548b445bf06b226",
+      "size": 3589,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameCore.zip"
+    },
+    {
+      "id": "AkameStore",
+      "name": "Akame Store (Tienda In-Game)",
+      "version": "1.0.0",
+      "category": "Esencial",
+      "required": true,
+      "description": "Tienda dentro del juego (/tienda) conectada al catálogo real de Akame WoW con entrega instantánea por Puntos de Lealtad.",
+      "sha256": "a9eebd996972f722254cc404b6985fee2afbcec7a66bc2b49d4225b61a865563",
+      "size": 2187,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameStore.zip"
+    },
+    {
+      "id": "AkameBugReport",
+      "name": "Akame BugReport (Reporte de Bugs)",
+      "version": "1.0.0",
+      "category": "Esencial",
+      "required": true,
+      "description": "Reporta errores in-game (/bug) capturando automáticamente tu mapa, coordenadas, nivel, clase y objetivo.",
+      "sha256": "c533565d84d0fa39cab9620f3a19ef43c583ffd43091d16f50ec3d1a3fa7d65f",
+      "size": 1943,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameBugReport.zip"
+    },
+    {
+      "id": "AkameEllesmereUI",
+      "name": "Akame EllesmereUI (3.3.5a Edition)",
+      "version": "1.0.0",
+      "category": "Interfaz",
+      "required": false,
+      "description": "Adaptación minimalista inspirada en EllesmereUI para WoW 3.3.5a: UnitFrames con colores de clase, barra de casteo centrada y minimapa limpio.",
+      "sha256": "acf54e62b1d1aba3c8e2775c4ed97c393b6c0a420a2ebe6521a83dc75a008f28",
+      "size": 1599,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/addons/AkameEllesmereUI.zip"
+    }
+  ]
+}

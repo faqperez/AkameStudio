@@ -1,7 +1,7 @@
 {
   "gameId": "wow",
-  "version": "1.2.14",
-  "serverHost": "play.akamestudio.com",
+  "version": "1.3.0",
+  "serverHost": "wow.akamestudio.com",
   "serverPort": 3724,
   "files": [
     {
@@ -9,6 +9,54 @@
       "sha256": "172754b017577567202b3b87b92e84c0a69afe79e7e1b61126769bfd302dc4e7",
       "size": 35,
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/esMX/realmlist.wtf"
+    },
+    {
+      "path": "Data/patch-4.MPQ",
+      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
+      "size": 40840,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/patch-4.MPQ"
+    },
+    {
+      "path": "Data/esMX/patch-esMX-4.MPQ",
+      "sha256": "210ff60d20b440049cafa2c9d7e8d2b5196c1de9cd884f55e09aae9a3cb27a6d",
+      "size": 40840,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Data/esMX/patch-esMX-4.MPQ"
+    },
+    {
+      "path": "Interface/AddOns/AkameCore/AkameCore.toc",
+      "sha256": "79b1c3f619aad554ab4c5ad43ba67ac80e5dcb1fdae303951a8ac098815302c1",
+      "size": 284,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.toc"
+    },
+    {
+      "path": "Interface/AddOns/AkameCore/AkameCore.lua",
+      "sha256": "c48ae9f7813915d4db37df602edfffb17fca845ef152e21c7baa0837d41a4155",
+      "size": 9604,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.lua"
+    },
+    {
+      "path": "Interface/AddOns/AkameStore/AkameStore.toc",
+      "sha256": "c883b932157d3c53f3dd83ea1328c9c166950d6607e8198f513721fba9f41046",
+      "size": 270,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameStore/AkameStore.toc"
+    },
+    {
+      "path": "Interface/AddOns/AkameStore/AkameStore.lua",
+      "sha256": "8f075ff140223fe6d429feffd952e37c1d371c2a33b9c7eb852f78052761546d",
+      "size": 5349,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameStore/AkameStore.lua"
+    },
+    {
+      "path": "Interface/AddOns/AkameBugReport/AkameBugReport.toc",
+      "sha256": "25612ef52c7637c47338e7e90f04cca4dcb6ee12c1befe1b3603d75893c75621",
+      "size": 261,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameBugReport/AkameBugReport.toc"
+    },
+    {
+      "path": "Interface/AddOns/AkameBugReport/AkameBugReport.lua",
+      "sha256": "0730ee130a767ae6e2821be58c6becd253460dfea2ae75c0764a722c895bf426",
+      "size": 4277,
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameBugReport/AkameBugReport.lua"
     }
   ]
 }

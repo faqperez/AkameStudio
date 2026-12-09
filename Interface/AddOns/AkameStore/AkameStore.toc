@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cffffd100Akame|r Store (Tienda In-Game)
+## Notes: Tienda in-game conectada al catálogo del servidor Akame WoW con canje inmediato por Puntos de Lealtad.
+## Author: Akame Studio
+## Version: 1.0.0
+## Dependencies: AkameCore
+
+AkameStore.lua
