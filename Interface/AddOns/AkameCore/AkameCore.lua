@@ -4,6 +4,7 @@
 
 local PREFIX = "AKAME_API"
 AkameCore = AkameCore or {}
+AkameCore.LatestAkameUIVersion = "3.0.0"
 AkameCore.State = {
     points = 0,
     ac = 0,
@@ -266,6 +267,55 @@ mini:SetScript("OnEnter", function(self)
 end)
 mini:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+-- Verificador automático de actualización de AkameUI (alerta si el jugador sigue en v2.0.0 / < v3.0.0)
+local akameUiAlertShown = false
+local function ParseSemVer(v)
+    if type(v) ~= "string" then return 0 end
+    local maj, min, pat = v:match("(%d+)%.(%d+)%.?(%d*)")
+    if not maj then return 0 end
+    return (tonumber(maj) or 0) * 10000 + (tonumber(min) or 0) * 100 + (tonumber(pat) or 0)
+end
+
+local function CheckInstalledAkameUIVersion()
+    if akameUiAlertShown then return end
+    local curVer = (_G.AkameUI and _G.AkameUI.Version) or (GetAddOnMetadata and GetAddOnMetadata("AkameUI", "Version"))
+    if not curVer or curVer == "" then return end
+    local latest = AkameCore.LatestAkameUIVersion or "3.0.0"
+    if ParseSemVer(curVer) >= ParseSemVer(latest) then return end
+    akameUiAlertShown = true
+
+    if _G.AkameUI and _G.AkameUI.TriggerUpdateAlert then
+        _G.AkameUI:TriggerUpdateAlert(latest)
+        return
+    end
+
+    DEFAULT_CHAT_FRAME:AddMessage("|cfff59e0b[Akame WoW - Actualización Disponible]|r: Tu addon |cffdc2626AkameUI|r está en la versión |cffff5555v" .. tostring(curVer) .. "|r y ya está disponible |cff22c55ev" .. latest .. "|r (Suite Completa EllesmereUI). Abre |cffffffffAkame Launcher > Addons|r para actualizarlo.")
+
+    local alert = CreateFrame("Frame", "AkameCore_AddonUpdateBanner", UIParent)
+    alert:SetSize(486, 56)
+    alert:SetPoint("TOP", UIParent, "TOP", 0, -56)
+    alert:SetFrameStrata("DIALOG")
+    alert:SetBackdrop({
+        bgFile   = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile = false, edgeSize = 12,
+        insets = { left = 3, right = 3, top = 3, bottom = 3 },
+    })
+    alert:SetBackdropColor(0.05, 0.05, 0.08, 0.97)
+    alert:SetBackdropBorderColor(0.96, 0.62, 0.04, 1)
+
+    local t1 = alert:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    t1:SetPoint("TOPLEFT", 14, -10)
+    t1:SetText("|cfff59e0b¡NUEVA VERSIÓN DE AKAMEUI DISPONIBLE!|r  (|cffff5555v" .. tostring(curVer) .. "|r -> |cff22c55ev" .. latest .. "|r)")
+
+    local t2 = alert:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    t2:SetPoint("BOTTOMLEFT", 14, 10)
+    t2:SetText("Abre Akame Launcher > Addons (o vuelve a verificar el juego) para actualizar a la suite completa.")
+
+    local cb = CreateFrame("Button", nil, alert, "UIPanelCloseButton")
+    cb:SetPoint("TOPRIGHT", -2, -2)
+end
+
 -- Receptor de eventos
 local evt = CreateFrame("Frame")
 evt:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -273,6 +323,7 @@ evt:RegisterEvent("CHAT_MSG_ADDON")
 evt:SetScript("OnEvent", function(self, event, prefix, msg)
     if event == "PLAYER_ENTERING_WORLD" then
         AkameCore_Send("SYNC")
+        CheckInstalledAkameUIVersion()
     elseif event == "CHAT_MSG_ADDON" and prefix == PREFIX and msg then
         local cmd = msg:match("^([^|]+)")
         if cmd == "STATE" then

@@ -1,5 +1,5 @@
 {
-  "version": "1.8.2",
+  "version": "1.9.0",
   "files": [
     {
       "path": "Data/patch-4.MPQ",
@@ -58,8 +58,8 @@
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.lua",
-      "sha256": "6d9835743d46a5f3dfe1f6f5c7a7c721e9051d539faf5e24c8e7e8cf341f1237",
-      "size": 11757
+      "sha256": "d10efa86c9784848baf95da37a93030d92e2fc407539915264b739e6f663d231",
+      "size": 14246
     },
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.toc",
