@@ -5,14 +5,14 @@
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "2.0.0",
+      "version": "3.1.0",
       "category": "Esencial",
       "required": true,
       "recommended": true,
       "description": "Panel /akame con tus rasgos custom (Fe Inquebrantable, raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "5f23826140d030842632302820979e51a548bb684a62d3398d26b1d56a0d26ce",
-      "size": 4267,
+      "sha256": "83abd4c944406881c8e893ca265e170a1e9ea88146a38f03f0b7412da523cfb0",
+      "size": 5324,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
     {
@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Port EllesmereUI 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
       "description": "Suite Completa EllesmereUI v3.0 para WoW 3.3.5a: Marcos independientes, Barras 1-5 (/kb), Placas con Corte de Cast, Cajón de Minimapa, Bolsas, Recursos, Medidor DPS y Unlock Mode.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "1f32ce823ef3fd0baee3073b13884469ba45da321d48096f092a5477b3d77ca3",
-      "size": 523818,
+      "sha256": "a0f74328b988d5f303903f27a80e079763700c5b15fe32450a717c6beaf92ffa",
+      "size": 533497,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
