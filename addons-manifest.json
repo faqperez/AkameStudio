@@ -1,5 +1,5 @@
 {
-  "version": "1.8.9",
+  "version": "1.9.0",
   "addons": [
     {
       "id": "AkameCore",
@@ -11,7 +11,7 @@
       "recommended": true,
       "description": "Panel /akame con tus rasgos custom (Fe Inquebrantable, raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "8d8cc9d7d1b83aa12be1f53e51ac4bc9fc347e5545116c5be23bc539e24953e6",
+      "sha256": "f4427a59b67707e2bb99be714dee25a1bf62685da1399c091bc45fcd9ef559f2",
       "size": 5324,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Port EllesmereUI 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.1.9",
+      "version": "3.2.0",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
       "description": "Suite Completa EllesmereUI v3.1.3 para WoW 3.3.5a: Marcos propios, Skins+ Total (Libro Hechizos, Personaje, Talentos, Logros, Misiones, Social, Mazmorras, Ayuda + BugReport y Mapa), Barras 1-5 (/kb) y Chat Obsidiana.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "a3f1115b70e8b9dd46b27808513f43fce78d0f693c28b750e09b93c3cdf084b1",
-      "size": 559247,
+      "sha256": "1db35c73ec4f960e634d150f2b97b0cb0afcc28e572ff027470405d335c01048",
+      "size": 562161,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
