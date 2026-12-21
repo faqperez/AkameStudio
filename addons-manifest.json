@@ -1,17 +1,17 @@
 {
-  "version": "1.8.0",
+  "version": "1.8.1",
   "addons": [
     {
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "category": "Esencial",
       "required": true,
       "recommended": true,
       "description": "Panel /akame con tus rasgos custom (Fe Inquebrantable, raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "83abd4c944406881c8e893ca265e170a1e9ea88146a38f03f0b7412da523cfb0",
+      "sha256": "b3398bd08cafa838196d841a1eed79431b1c469bc2126cf3bb0baa215beca220",
       "size": 5324,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Port EllesmereUI 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
-      "description": "Suite Completa EllesmereUI v3.0 para WoW 3.3.5a: Marcos independientes, Barras 1-5 (/kb), Placas con Corte de Cast, Cajón de Minimapa, Bolsas, Recursos, Medidor DPS y Unlock Mode.",
+      "description": "Suite Completa EllesmereUI v3.1.1 para WoW 3.3.5a: Marcos propios, Barras 1-5 con casillas 1-12 (/kb), Chat Obsidiana con pestañas y copia de URLs, Placas con Corte de Cast, Cajón de Minimapa, Bolsas y Unlock Mode.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "a0f74328b988d5f303903f27a80e079763700c5b15fe32450a717c6beaf92ffa",
-      "size": 533497,
+      "sha256": "7f76ffe31e30c693acaa0108b072781593ba0c4f168aaa2384b2a092efc4d57a",
+      "size": 539020,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
