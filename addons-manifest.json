@@ -1,17 +1,17 @@
 {
-  "version": "1.8.1",
+  "version": "1.8.2",
   "addons": [
     {
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "3.1.1",
+      "version": "3.1.2",
       "category": "Esencial",
       "required": true,
       "recommended": true,
       "description": "Panel /akame con tus rasgos custom (Fe Inquebrantable, raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "b3398bd08cafa838196d841a1eed79431b1c469bc2126cf3bb0baa215beca220",
+      "sha256": "0339648099bd927d9c8764bf81ebc40b510be98c5a254e5f80b9789c22a11955",
       "size": 5324,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Port EllesmereUI 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.1.1",
+      "version": "3.1.2",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
-      "description": "Suite Completa EllesmereUI v3.1.1 para WoW 3.3.5a: Marcos propios, Barras 1-5 con casillas 1-12 (/kb), Chat Obsidiana con pestañas y copia de URLs, Placas con Corte de Cast, Cajón de Minimapa, Bolsas y Unlock Mode.",
+      "description": "Suite Completa EllesmereUI v3.1.2 para WoW 3.3.5a: Marcos propios, Skins+ (Libro Hechizos, Personaje, Talentos, Misiones, Social), Barras 1-5 (/kb), Chat Obsidiana con copia de URLs, Placas con Corte de Cast, Cajón de Minimapa y Bolsas.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "7f76ffe31e30c693acaa0108b072781593ba0c4f168aaa2384b2a092efc4d57a",
-      "size": 539020,
+      "sha256": "b7b1199cf00209b44824e700f7d2c0cf2325c98661bba9fb88287231c86ae3b7",
+      "size": 550316,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
