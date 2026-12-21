@@ -4,7 +4,7 @@
 
 local PREFIX = "AKAME_API"
 AkameCore = AkameCore or {}
-AkameCore.LatestAkameUIVersion = "3.1.8"
+AkameCore.LatestAkameUIVersion = "3.1.9"
 AkameCore.State = {
     points = 0,
     ac = 0,
