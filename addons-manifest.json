@@ -1,17 +1,17 @@
 {
-  "version": "1.8.6",
+  "version": "1.8.7",
   "addons": [
     {
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "3.1.6",
+      "version": "3.1.7",
       "category": "Esencial",
       "required": true,
       "recommended": true,
       "description": "Panel /akame con tus rasgos custom (Fe Inquebrantable, raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "73d8ed688eb2a0b0f7dcc46ffa37466f9395de9e67fe7d6c006eb4ced97fb1a2",
+      "sha256": "acfb1643e9a4d85da317d9b77ecd39a7b26e67ed4c5b13d4bc05c213f7561d57",
       "size": 5324,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Port EllesmereUI 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.1.6",
+      "version": "3.1.7",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
       "description": "Suite Completa EllesmereUI v3.1.3 para WoW 3.3.5a: Marcos propios, Skins+ Total (Libro Hechizos, Personaje, Talentos, Logros, Misiones, Social, Mazmorras, Ayuda + BugReport y Mapa), Barras 1-5 (/kb) y Chat Obsidiana.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "9634ee312ba5e7b9a26e9cf9b17ab252408f657d55d05b94ab9728a6c3bb19ae",
-      "size": 556206,
+      "sha256": "ba1153c1cf904482e086eda4dc0d70a4d4cdd9ebcc71a28d124cd9a5ef5217f4",
+      "size": 558082,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
