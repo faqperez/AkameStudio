@@ -355,14 +355,20 @@ evt:SetScript("OnEvent", function(self, event, prefix, msg)
     end
 end)
 
--- Mostrar <Casa Apellido> en el Tooltip de unidad del jugador
+-- Mostrar Nombre + Apellido en el Tooltip de unidad del jugador
 if GameTooltip then
     GameTooltip:HookScript("OnTooltipSetUnit", function(tip)
         local sn = AkameCore.State and AkameCore.State.surname
         if not sn or sn == "" then return end
         local _, unit = tip:GetUnit()
         if unit and UnitIsUnit(unit, "player") then
-            tip:AddLine("<Casa " .. sn .. ">", 0.96, 0.80, 0.28)
+            local nameLine = _G["GameTooltipTextLeft1"]
+            if nameLine and nameLine.GetText then
+                local cur = nameLine:GetText() or ""
+                if cur ~= "" and not cur:find(sn, 1, true) then
+                    nameLine:SetText(cur .. " " .. sn)
+                end
+            end
         end
     end)
 end
