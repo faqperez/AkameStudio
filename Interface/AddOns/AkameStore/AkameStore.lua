@@ -19,6 +19,7 @@ local CATEGORIES = {
     { key = "Juguetes",    label = "Juguetes",    icon = "Interface\\Icons\\INV_Misc_Idol_02" },
     { key = "Tabardos",    label = "Tabardos",    icon = "Interface\\Icons\\INV_Shirt_GuildTabard_01" },
     { key = "Bolsas",      label = "Bolsas",      icon = "Interface\\Icons\\INV_Misc_Bag_10" },
+    { key = "Sets",        label = "Sets (Nvl/Spec)", icon = "Interface\\Icons\\INV_Chest_Plate06" },
     { key = "VIP / Packs", label = "VIP / Packs", icon = "Interface\\Icons\\INV_Misc_Bag_28_Halloween" },
 }
 

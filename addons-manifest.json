@@ -1,5 +1,5 @@
 {
-  "version": "1.9.2",
+  "version": "1.9.3",
   "addons": [
     {
       "id": "AkameCore",
@@ -19,14 +19,14 @@
       "id": "AkameStore",
       "name": "AkameStore (Tienda In-Game)",
       "folder": "AkameStore",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "category": "Esencial",
       "required": true,
       "recommended": true,
       "description": "Tienda in-game /tienda conectada a tus Puntos de Lealtad con entrega instantánea y estética Carmesí/Obsidiana.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameStore.zip",
-      "sha256": "9d4fa5bb64e1cb2920eb736601869b80bf1807fbbe8acaeaf8471796b19feeb6",
-      "size": 5360,
+      "sha256": "3b829756e2844aa56c34d8be79fcc3a4efe5ab158dcca555e6923a97f150231b",
+      "size": 6475,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameStore.zip"
     },
     {
