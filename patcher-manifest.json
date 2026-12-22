@@ -1,5 +1,5 @@
 {
-  "version": "2.0.5",
+  "version": "2.0.6",
   "files": [
     {
       "path": "Data/patch-4.MPQ",
@@ -58,7 +58,7 @@
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.lua",
-      "sha256": "8a9ca6ba67ec26119aefe17108dca23ad63a7c005594a0312fb43be7517bcaaf",
+      "sha256": "77ff9f31cffbb9796f8f44d84ab44b97befda08a29f5ad6bedfd211f6b36dd8f",
       "size": 14684
     },
     {
