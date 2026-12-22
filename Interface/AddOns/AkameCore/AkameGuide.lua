@@ -127,6 +127,62 @@ local PROFESSIONS_GUIDE = {
     { name = "Inscripción (1–450)",   steps = "Pigmentos de hierbas + Vitela de pergamino: Alabastro (1–75), Oscura (75–150), Esmeralda (150–200), Violeta (200–250), Plateada (250–300), Abisal (300–350) y Tinta del mar (350–450)." },
 }
 
+local function GetStartOverrides(lvl)
+    local _, race = UnitRace("player")
+    if race == "Tauren" then
+        if lvl < 6 then return { zone = "Mulgore — Campamento Narache", x = 44.9, y = 77.2, desc = "Toma todas las misiones del Campamento Narache (Jefe Viento Ligero). Limpia el valle en círculo hacia el norte antes de salir hacia Pezuña de Sangre." } end
+        if lvl < 12 then return { zone = "Mulgore — Poblado Pezuña de Sangre", x = 46.8, y = 60.2, desc = "Fija tu Piedra de Hogar en Poblado Pezuña de Sangre. Completa las misiones de caza de Mulgore y a nivel 10 visita a tu instructor de clase." } end
+    elseif race == "Orc" or race == "Troll" then
+        if lvl < 6 then return { zone = "Durotar — Valle de los Retos", x = 42.9, y = 69.1, desc = "Toma las misiones iniciales de Kaltunk y Gornek. Limpia jabalíes y escorpiones en círculo; si eres Troll Druida, revisa tus habilidades de clase." } end
+        if lvl < 12 then return { zone = "Durotar — Cerrotajo", x = 52.0, y = 43.5, desc = "Fija Piedra de Hogar en Cerrotajo y completa la costa + Isla del Eco. A nivel 10 elige tu rama de talentos." } end
+    elseif race == "Scourge" then
+        if lvl < 6 then return { zone = "Claros de Tirisfal — Camposanto", x = 31.2, y = 66.0, desc = "Toma todas las misiones en Camposanto. Si eres No-Muerto Paladín, habla con Aramis Hammerhand en la capilla para tu cadena de clase ('Fe Inquebrantable')." } end
+        if lvl < 12 then return { zone = "Claros de Tirisfal — Rémol", x = 60.6, y = 51.8, desc = "Fija tu Piedra de Hogar en la Taberna de la Horca (Rémol) y limpia las granjas y el campamento escarlata. A nivel 10 visita tu instructor." } end
+    elseif race == "BloodElf" then
+        if lvl < 6 then return { zone = "Bosque Canción Eterna — Isla Caminante del Sol", x = 38.2, y = 21.0, desc = "Limpia la Isla del Caminante del Sol en círculo. Si eres Elfo de Sangre Chamán o Druida, revisa tu instructor local." } end
+        if lvl < 12 then return { zone = "Bosque Canción Eterna — Plaza Alalcón", x = 48.2, y = 46.0, desc = "Fija Piedra de Hogar en Plaza Alalcón y avanza hacia Tierras Fantasma en nivel 12 para subir rapidísimo." } end
+    elseif race == "Human" then
+        if lvl < 6 then return { zone = "Bosque de Elwynn — Villanorte", x = 48.2, y = 42.0, desc = "Completa el campamento de Villanorte. Si eres Humano Cazador, domestica tu mascota en nivel 10 para duplicar tu velocidad de leveo." } end
+        if lvl < 12 then return { zone = "Bosque de Elwynn — Villadorada", x = 43.2, y = 65.8, desc = "Fija Piedra de Hogar en la posada de Villadorada y limpia las minas de Fargodeep y Jasperlode." } end
+    elseif race == "Dwarf" or race == "Gnome" then
+        if lvl < 6 then return { zone = "Dun Morogh — Valle de Crestanevada", x = 29.8, y = 71.2, desc = "Completa todas las misiones del Valle de Crestanevada y cruza el túnel hacia Kharanos al nivel 5–6." } end
+        if lvl < 12 then return { zone = "Dun Morogh — Kharanos", x = 46.8, y = 52.5, desc = "Fija tu Piedra de Hogar en Kharanos y limpia las misiones de los troggs y enanos Hierro Negro." } end
+    elseif race == "NightElf" then
+        if lvl < 6 then return { zone = "Teldrassil — Aldea Sombra", x = 58.7, y = 44.3, desc = "Completa las misiones iniciales de Aldea Sombra y toma la ruta hacia Dolanaar." } end
+        if lvl < 12 then return { zone = "Teldrassil — Dolanaar", x = 55.5, y = 57.5, desc = "Fija tu Piedra de Hogar en Dolanaar y combina misiones de lago y túmulo hasta nivel 12." } end
+    elseif race == "Draenei" then
+        if lvl < 6 then return { zone = "Isla Bruma Azur — Lugar del Accidente", x = 79.5, y = 51.4, desc = "Completa el campamento del Valle de Ammen y avanza al oeste hacia Avanzada Azur." } end
+        if lvl < 12 then return { zone = "Isla Bruma Azur — Avanzada Azur", x = 48.5, y = 50.8, desc = "Fija Piedra de Hogar en Avanzada Azur y haz todas las misiones agrupadas." } end
+    end
+    return nil
+end
+
+local function ResolveStep(route, idx)
+    local st = route[idx] or route[1]
+    if not st then return nil end
+    if idx == 1 or idx == 2 then
+        local ov = GetStartOverrides(idx == 1 and 1 or 6)
+        if ov then
+            return { minL = st.minL, maxL = st.maxL, req = st.req, title = st.title, zone = ov.zone, x = ov.x, y = ov.y, desc = ov.desc }
+        end
+    end
+    return st
+end
+
+local function RotateTexture(tex, angle)
+    local s = math.sin(angle)
+    local c = math.cos(angle)
+    local ulx = 0.5 + (-0.5 * c - (-0.5) * s)
+    local uly = 0.5 + (-0.5 * s + (-0.5) * c)
+    local llx = 0.5 + (-0.5 * c - ( 0.5) * s)
+    local lly = 0.5 + (-0.5 * s + ( 0.5) * c)
+    local urx = 0.5 + ( 0.5 * c - (-0.5) * s)
+    local ury = 0.5 + ( 0.5 * s + (-0.5) * c)
+    local lrx = 0.5 + ( 0.5 * c - ( 0.5) * s)
+    local lry = 0.5 + ( 0.5 * s + ( 0.5) * c)
+    tex:SetTexCoord(ulx, uly, llx, lly, urx, ury, lrx, lry)
+end
+
 local function GetActiveRoute()
     return (UnitFactionGroup("player") == "Alliance") and ALLIANCE_ROUTE or HORDE_ROUTE
 end
@@ -184,6 +240,65 @@ local badgeFS = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 badgeFS:SetPoint("TOPLEFT", headerTitle, "BOTTOMLEFT", 0, -2)
 badgeFS:SetTextColor(0.70, 0.75, 0.85)
 badgeFS:SetText("Prueba Gratis (Nvl 1–20)")
+
+local arrowEnabled = true
+
+-- ── Flecha Direccional Flotante Independiente (estilo Zygor) ──
+local floatArrow = CreateFrame("Frame", "AkameGuideArrowFrame", UIParent)
+floatArrow:SetSize(86, 86)
+floatArrow:SetPoint("TOP", UIParent, "TOP", 0, -92)
+floatArrow:SetFrameStrata("HIGH")
+floatArrow:SetMovable(true)
+floatArrow:EnableMouse(true)
+floatArrow:RegisterForDrag("LeftButton")
+floatArrow:SetScript("OnDragStart", floatArrow.StartMoving)
+floatArrow:SetScript("OnDragStop", floatArrow.StopMovingOrSizing)
+floatArrow:Hide()
+
+local floatRing = floatArrow:CreateTexture(nil, "BACKGROUND")
+floatRing:SetSize(72, 72)
+floatRing:SetPoint("CENTER", 0, 8)
+floatRing:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+floatRing:SetVertexColor(0.05, 0.06, 0.10, 0.55)
+
+local floatArrowTex = floatArrow:CreateTexture(nil, "OVERLAY")
+floatArrowTex:SetSize(56, 56)
+floatArrowTex:SetPoint("CENTER", 0, 8)
+floatArrowTex:SetTexture("Interface\\Minimap\\MinimapArrow")
+floatArrowTex:SetVertexColor(1, 0.84, 0.14, 1)
+
+local floatDistFS = floatArrow:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+floatDistFS:SetPoint("TOP", floatArrowTex, "BOTTOM", 0, 2)
+floatDistFS:SetWidth(220)
+floatDistFS:SetJustifyH("CENTER")
+floatDistFS:SetTextColor(1, 0.88, 0.30)
+
+local floatSubFS = floatArrow:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+floatSubFS:SetPoint("TOP", floatDistFS, "BOTTOM", 0, -1)
+floatSubFS:SetWidth(240)
+floatSubFS:SetJustifyH("CENTER")
+floatSubFS:SetTextColor(0.85, 0.90, 0.98)
+
+local arrowToggleBtn = CreateFrame("Button", nil, frame)
+arrowToggleBtn:SetSize(54, 20)
+arrowToggleBtn:SetPoint("TOPRIGHT", -34, -8)
+arrowToggleBtn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+arrowToggleBtn:SetBackdropColor(0.18, 0.14, 0.05, 0.95)
+arrowToggleBtn:SetBackdropBorderColor(0.96, 0.72, 0.20, 0.85)
+local atFS = arrowToggleBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+atFS:SetPoint("CENTER", 0, 0)
+atFS:SetTextColor(1, 0.88, 0.35)
+atFS:SetText("Flecha")
+arrowToggleBtn:SetScript("OnClick", function()
+    arrowEnabled = not arrowEnabled
+    if arrowEnabled then
+        floatArrow:Show()
+        arrowToggleBtn:SetBackdropColor(0.18, 0.14, 0.05, 0.95)
+    else
+        floatArrow:Hide()
+        arrowToggleBtn:SetBackdropColor(0.08, 0.09, 0.13, 0.95)
+    end
+end)
 
 local closeBtn = CreateFrame("Button", nil, frame)
 closeBtn:SetSize(20, 20)
@@ -249,9 +364,10 @@ arrowFrame:SetBackdropColor(0.09, 0.10, 0.15, 0.95)
 arrowFrame:SetBackdropBorderColor(0.96, 0.72, 0.20, 0.85)
 
 local arrowTex = arrowFrame:CreateTexture(nil, "OVERLAY")
-arrowTex:SetSize(30, 30)
+arrowTex:SetSize(32, 32)
 arrowTex:SetPoint("CENTER", 0, 0)
 arrowTex:SetTexture("Interface\\Minimap\\MinimapArrow")
+arrowTex:SetVertexColor(1, 0.84, 0.14, 1)
 
 local distFS = arrowFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 distFS:SetPoint("TOP", arrowFrame, "BOTTOM", 0, -3)
@@ -260,20 +376,28 @@ distFS:SetText("--")
 
 local stepTitle = routeView:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 stepTitle:SetPoint("TOPLEFT", arrowFrame, "TOPRIGHT", 12, 0)
-stepTitle:SetPoint("RIGHT", -12, 0)
+stepTitle:SetWidth(324)
+stepTitle:SetHeight(24)
 stepTitle:SetJustifyH("LEFT")
+stepTitle:SetJustifyV("TOP")
+stepTitle:SetWordWrap(true)
 stepTitle:SetTextColor(1, 0.88, 0.35)
 
 local stepZone = routeView:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-stepZone:SetPoint("TOPLEFT", stepTitle, "BOTTOMLEFT", 0, -3)
-stepZone:SetPoint("RIGHT", -12, 0)
+stepZone:SetPoint("TOPLEFT", stepTitle, "BOTTOMLEFT", 0, -2)
+stepZone:SetWidth(324)
+stepZone:SetHeight(28)
 stepZone:SetJustifyH("LEFT")
+stepZone:SetJustifyV("TOP")
+stepZone:SetWordWrap(true)
 stepZone:SetTextColor(0.35, 0.78, 1.0)
 
 local stepDesc = routeView:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 stepDesc:SetPoint("TOPLEFT", 14, -84)
-stepDesc:SetPoint("RIGHT", -14, 0)
+stepDesc:SetWidth(382)
+stepDesc:SetHeight(112)
 stepDesc:SetJustifyH("LEFT")
+stepDesc:SetJustifyV("TOP")
 stepDesc:SetWordWrap(true)
 stepDesc:SetTextColor(0.88, 0.90, 0.95)
 
@@ -351,8 +475,10 @@ profHeader:SetTextColor(1, 0.85, 0.30)
 
 local profBody = profsView:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 profBody:SetPoint("TOPLEFT", 14, -40)
-profBody:SetPoint("RIGHT", -14, 0)
+profBody:SetWidth(382)
+profBody:SetHeight(165)
 profBody:SetJustifyH("LEFT")
+profBody:SetJustifyV("TOP")
 profBody:SetWordWrap(true)
 
 local profPrev = CreateFrame("Button", nil, profsView)
@@ -409,30 +535,57 @@ MakePlanBtn(planView, 212, -148, 186, 26, "Liberar cupo de este PJ", 0.22, 0.22,
 
 local slotsListFS = planView:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 slotsListFS:SetPoint("TOPLEFT", 14, -186)
-slotsListFS:SetPoint("RIGHT", -14, 0)
+slotsListFS:SetWidth(382)
+slotsListFS:SetHeight(65)
 slotsListFS:SetJustifyH("LEFT")
+slotsListFS:SetJustifyV("TOP")
 slotsListFS:SetWordWrap(true)
 
--- Rotación en vivo de la flecha direccional
-arrowFrame:SetScript("OnUpdate", function()
-    if not frame:IsShown() or activeTab ~= "route" then return end
+-- Rotación en vivo de ambas flechas (panel + flotante estilo Zygor)
+local arrowUpdateTimer = 0
+local function UpdateArrows(_, elapsed)
+    arrowUpdateTimer = arrowUpdateTimer + (elapsed or 0)
+    if arrowUpdateTimer < 0.05 then return end
+    arrowUpdateTimer = 0
+    if not frame:IsShown() and not floatArrow:IsShown() then return end
+
     local route = GetActiveRoute()
-    local st = route[curStepIdx]
+    local st = ResolveStep(route, curStepIdx)
     if not st then return end
     local px, py = GetPlayerMapPosition("player")
     if not px or not py or (px == 0 and py == 0) then
         distFS:SetText("Mapa")
+        floatDistFS:SetText("Abre el mapa")
+        floatSubFS:SetText(st.zone or "")
         return
     end
+
     local dx = (st.x / 100) - px
-    local dy = (st.y / 100) - py
+    local dy = py - (st.y / 100) -- +dy = Norte
     local d = math.sqrt(dx * dx + dy * dy)
-    distFS:SetText(string.format("%d%%", math.floor(d * 100 + 0.5)))
+    local pct = math.floor(d * 100 + 0.5)
     local facing = GetPlayerFacing and GetPlayerFacing() or 0
-    local angle = math.atan2(-dx, -dy) - facing
-    if arrowTex.SetRotation then
-        arrowTex:SetRotation(angle)
+    local rel = math.atan2(-dx, dy) - facing
+
+    RotateTexture(arrowTex, rel)
+    RotateTexture(floatArrowTex, rel)
+
+    if pct <= 5 then
+        arrowTex:SetVertexColor(0.20, 1.0, 0.45, 1)
+        floatArrowTex:SetVertexColor(0.20, 1.0, 0.45, 1)
+        distFS:SetText("¡AQUÍ!")
+        floatDistFS:SetText("¡Llegaste! (" .. pct .. "%)")
+    else
+        arrowTex:SetVertexColor(1, 0.84, 0.14, 1)
+        floatArrowTex:SetVertexColor(1, 0.84, 0.14, 1)
+        distFS:SetText(pct .. "%")
+        floatDistFS:SetText(string.format("%.1f, %.1f  •  %d%%", st.x, st.y, pct))
     end
+    floatSubFS:SetText(st.zone or "")
+end
+floatArrow:SetScript("OnUpdate", UpdateArrows)
+arrowFrame:SetScript("OnUpdate", function(self, elapsed)
+    if not floatArrow:IsShown() then UpdateArrows(self, elapsed) end
 end)
 
 function _G.AkameGuide_Render()
@@ -462,7 +615,7 @@ function _G.AkameGuide_Render()
     if activeTab == "route" then
         routeView:Show()
         local route = GetActiveRoute()
-        local st = route[curStepIdx] or route[1]
+        local st = ResolveStep(route, curStepIdx)
         stepTitle:SetText(string.format("[%d/%d] %s", curStepIdx, #route, st.title))
         stepZone:SetText(string.format("Zona: %s  (%.1f, %.1f)", st.zone, st.x, st.y))
         if CanAccessTier(st.req) then
@@ -520,6 +673,7 @@ function _G.AkameGuide_Toggle()
             if lvl >= st.minL and lvl <= st.maxL then curStepIdx = i; break end
         end
         frame:Show()
+        if arrowEnabled then floatArrow:Show() end
         planStatusFS:SetText("")
         SendApi("GUIDE_SYNC")
         _G.AkameGuide_Render()
