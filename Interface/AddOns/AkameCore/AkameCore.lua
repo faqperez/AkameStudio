@@ -173,28 +173,37 @@ for i = 1, 5 do
     rows[i] = row
 end
 
--- Botones inferiores (Pase, Guía Rutas, Tienda, Bug, Actualizar)
+-- Botones inferiores (Pase, Guía, Mercado P2P, Tienda, Bug, Sync)
 local bpBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-bpBtn:SetSize(96, 26)
-bpBtn:SetPoint("BOTTOMLEFT", 14, 16)
-bpBtn:SetText("Pase Batalla")
+bpBtn:SetSize(82, 26)
+bpBtn:SetPoint("BOTTOMLEFT", 12, 16)
+bpBtn:SetText("Pase")
 bpBtn:SetScript("OnClick", function()
     frame:Hide()
     if AkameBattlePass_Toggle then AkameBattlePass_Toggle() else print("|cffffd100[Akame]:|r Actualiza AkameCore desde el Launcher.") end
 end)
 
 local guideBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-guideBtn:SetSize(84, 26)
-guideBtn:SetPoint("LEFT", bpBtn, "RIGHT", 4, 0)
-guideBtn:SetText("Guía Rutas")
+guideBtn:SetSize(74, 26)
+guideBtn:SetPoint("LEFT", bpBtn, "RIGHT", 3, 0)
+guideBtn:SetText("Guía")
 guideBtn:SetScript("OnClick", function()
     frame:Hide()
     if AkameGuide_Toggle then AkameGuide_Toggle() else print("|cffffd100[Akame]:|r Actualiza AkameCore desde el Launcher.") end
 end)
 
+local p2pBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+p2pBtn:SetSize(82, 26)
+p2pBtn:SetPoint("LEFT", guideBtn, "RIGHT", 3, 0)
+p2pBtn:SetText("P2P AC")
+p2pBtn:SetScript("OnClick", function()
+    frame:Hide()
+    if AkameMarket_Toggle then AkameMarket_Toggle() else print("|cffffd100[Akame]:|r Actualiza AkameCore desde el Launcher.") end
+end)
+
 local storeBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-storeBtn:SetSize(72, 26)
-storeBtn:SetPoint("LEFT", guideBtn, "RIGHT", 4, 0)
+storeBtn:SetSize(64, 26)
+storeBtn:SetPoint("LEFT", p2pBtn, "RIGHT", 3, 0)
 storeBtn:SetText("Tienda")
 storeBtn:SetScript("OnClick", function()
     frame:Hide()
@@ -202,18 +211,18 @@ storeBtn:SetScript("OnClick", function()
 end)
 
 local bugBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-bugBtn:SetSize(88, 26)
-bugBtn:SetPoint("LEFT", storeBtn, "RIGHT", 4, 0)
-bugBtn:SetText("Reportar Bug")
+bugBtn:SetSize(62, 26)
+bugBtn:SetPoint("LEFT", storeBtn, "RIGHT", 3, 0)
+bugBtn:SetText("Bug")
 bugBtn:SetScript("OnClick", function()
     frame:Hide()
     if AkameBugReport_Toggle then AkameBugReport_Toggle() else print("|cffffd100[Akame]:|r Activa el addon AkameBugReport.") end
 end)
 
 local syncBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-syncBtn:SetSize(76, 26)
-syncBtn:SetPoint("LEFT", bugBtn, "RIGHT", 4, 0)
-syncBtn:SetText("Actualizar")
+syncBtn:SetSize(60, 26)
+syncBtn:SetPoint("LEFT", bugBtn, "RIGHT", 3, 0)
+syncBtn:SetText("Sync")
 syncBtn:SetScript("OnClick", function() AkameCore_Send("SYNC") end)
 
 function AkameCore_Refresh()
