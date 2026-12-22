@@ -351,48 +351,68 @@ evt:SetScript("OnEvent", function(self, event, prefix, msg)
         elseif cmd == "SURNAME" then
             local _, sn = strsplit("|", msg)
             AkameCore.State.surname = sn or ""
+            _G.AkameSurnames = _G.AkameSurnames or {}
+            local me = UnitName("player")
+            if me then _G.AkameSurnames[me] = (sn ~= "" and sn or nil) end
+        elseif cmd == "SURNAME_MAP" then
+            local _, charName, sn = strsplit("|", msg)
+            _G.AkameSurnames = _G.AkameSurnames or {}
+            if charName and charName ~= "" then
+                _G.AkameSurnames[charName] = (sn and sn ~= "" and sn or nil)
+            end
         end
     end
 end)
 
--- Mostrar Nombre + Apellido en el Tooltip de unidad del jugador
+_G.AkameSurnames = _G.AkameSurnames or {}
+
+-- Mostrar Nombre + Apellido en el Tooltip de cualquier jugador con apellido
 if GameTooltip then
     GameTooltip:HookScript("OnTooltipSetUnit", function(tip)
-        local sn = AkameCore.State and AkameCore.State.surname
-        if not sn or sn == "" then return end
         local _, unit = tip:GetUnit()
-        if unit and UnitIsUnit(unit, "player") then
-            local nameLine = _G["GameTooltipTextLeft1"]
-            if nameLine and nameLine.GetText then
-                local cur = nameLine:GetText() or ""
-                if cur ~= "" and not cur:find(sn, 1, true) then
-                    nameLine:SetText(cur .. " " .. sn)
-                end
+        if not unit or not UnitIsPlayer(unit) then return end
+        local uname = UnitName(unit)
+        local sn = (uname and _G.AkameSurnames[uname]) or (UnitIsUnit(unit, "player") and AkameCore.State and AkameCore.State.surname)
+        if not sn or sn == "" then return end
+        local nameLine = _G["GameTooltipTextLeft1"]
+        if nameLine and nameLine.GetText then
+            local cur = nameLine:GetText() or ""
+            if cur ~= "" and not cur:find(sn, 1, true) then
+                nameLine:SetText(cur .. " " .. sn)
             end
         end
     end)
 end
 
--- Mostrar [Apellido] en todos los canales del chat (General, Defensa, Guild, Grupo, Banda, Decir, Gritar)
-if ChatFrame_AddMessageEventFilter then
-    local function AkameSurnameChatFilter(_, _, msg, author, ...)
-        local sn = AkameCore.State and AkameCore.State.surname
-        if not sn or sn == "" or type(msg) ~= "string" then return false end
-        local myName = UnitName("player")
-        if author and myName and (author == myName or author:match("^([^%-]+)") == myName) then
-            if not msg:find("[" .. sn .. "]", 1, true) then
-                return false, "|cffffd100[" .. sn .. "]|r " .. msg, author, ...
+-- Inyectar "Nombre Apellido" directamente en el nombre del jugador en TODOS los canales de chat
+local function HookChatFrameSurnames(cf)
+    if not cf or cf._akameSurnameHooked or not cf.AddMessage then return end
+    cf._akameSurnameHooked = true
+    local origAdd = cf.AddMessage
+    cf.AddMessage = function(self, text, ...)
+        if type(text) == "string" and text:find("|Hplayer:", 1, true) then
+            local map = _G.AkameSurnames
+            if map then
+                text = text:gsub("(|Hplayer:([^:|]+)[^|]*|h)(.-)(|h)", function(openTag, rawPlayer, display, closeTag)
+                    local baseName = rawPlayer:match("^([^%-]+)") or rawPlayer
+                    local sn = map[baseName]
+                    if sn and sn ~= "" and not display:find(sn, 1, true) then
+                        if display:sub(-1) == "]" then
+                            return openTag .. display:sub(1, -2) .. " " .. sn .. "]" .. closeTag
+                        else
+                            return openTag .. display .. " " .. sn .. closeTag
+                        end
+                    end
+                    return openTag .. display .. closeTag
+                end)
             end
         end
-        return false
+        return origAdd(self, text, ...)
     end
-    for _, evName in ipairs({
-        "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_CHANNEL",
-        "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_PARTY",
-        "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
-    }) do
-        ChatFrame_AddMessageEventFilter(evName, AkameSurnameChatFilter)
-    end
+end
+
+for i = 1, NUM_CHAT_WINDOWS or 7 do
+    HookChatFrameSurnames(_G["ChatFrame" .. i])
 end
 
 SLASH_AKAMECORE1 = "/akame"

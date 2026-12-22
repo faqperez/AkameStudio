@@ -1,18 +1,18 @@
 {
-  "version": "1.9.9",
+  "version": "2.0.0",
   "addons": [
     {
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "category": "Esencial",
       "required": true,
       "recommended": true,
       "description": "Panel /akame con tus rasgos custom (Fe Inquebrantable, raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "49849c9af7711ac77e3c1911bdcd7401296d3e01dd6ce4d9624c2d3f59ce6e4d",
-      "size": 14040,
+      "sha256": "1c39df11778c14be8d796bd2fdc8067cbd49abda9d648aadd28d50b8b544aea2",
+      "size": 14249,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
     {
