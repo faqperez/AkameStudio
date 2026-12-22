@@ -438,3 +438,48 @@ end
 SLASH_AKAMECORE1 = "/akame"
 SLASH_AKAMECORE2 = "/rasgos"
 SlashCmdList["AKAMECORE"] = AkameCore_Toggle
+
+-- Traductor automático al español del menú del NPC Maestro de Míticas+ (mod-mythic-plus C++)
+local MPLUS_ES = {
+    { "Choose Mythic Plus level", "Elegir nivel de Míticas+" },
+    { "No Mythic Plus level set", "Sin nivel de Míticas+ activo" },
+    { "List of all Mythic Plus capable dungeons", "Ver mazmorras compatibles con Míticas+" },
+    { "Mythic Plus standings refresh in:", "Ranking de Míticas+ se actualiza en:" },
+    { "Mythic Plus standings %-%->", "Ver Ranking de Míticas+ -->" },
+    { "Acquire Mythic Plus keystone", "Obtener Piedra Angular de Míticas+" },
+    { "AVAILABLE IN", "DISPONIBLE EN" },
+    { "See the list of possible random affixes %-%->", "Ver afijos aleatorios posibles -->" },
+    { "Nevermind%.%.%.", "Cerrar / Quizás luego" },
+    { "minute%(s%)", "min" },
+    { "second%(s%)", "seg" },
+    { "hour%(s%)", "h" },
+    { "Reset Mythic Plus", "Reiniciar nivel de Míticas+" },
+    { "Go back", "Volver atrás" },
+    { "Back", "Volver" },
+}
+local mplusEv = CreateFrame("Frame")
+mplusEv:RegisterEvent("GOSSIP_SHOW")
+mplusEv:RegisterEvent("PLAYER_ENTERING_WORLD")
+local mplusAnnounced = false
+mplusEv:SetScript("OnEvent", function(_, ev)
+    if ev == "PLAYER_ENTERING_WORLD" then
+        if not mplusAnnounced then
+            mplusAnnounced = true
+            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[AkameCore v1.3.3]|r Comandos: /akame · /bp · /guia · /p2p · /tienda")
+        end
+        return
+    end
+    for i = 1, 32 do
+        local btn = _G["GossipTitleButton" .. i]
+        if btn and btn:IsShown() and btn.GetText then
+            local txt = btn:GetText()
+            if txt and txt ~= "" then
+                local out = txt
+                for _, pair in ipairs(MPLUS_ES) do
+                    out = out:gsub(pair[1], pair[2])
+                end
+                if out ~= txt then btn:SetText(out) end
+            end
+        end
+    end
+end)
