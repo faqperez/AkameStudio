@@ -4,7 +4,7 @@
 
 local PREFIX = "AKAME_API"
 AkameCore = AkameCore or {}
-AkameCore.LatestAkameUIVersion = "3.2.2"
+AkameCore.LatestAkameUIVersion = "3.2.3"
 AkameCore.State = {
     points = 0,
     ac = 0,
@@ -397,7 +397,9 @@ local function HookChatFrameSurnames(cf)
                     local baseName = rawPlayer:match("^([^%-]+)") or rawPlayer
                     local sn = map[baseName]
                     if sn and sn ~= "" and not display:find(sn, 1, true) then
-                        if display:sub(-1) == "]" then
+                        if display:sub(-2) == "|r" then
+                            return openTag .. display:sub(1, -3) .. " " .. sn .. "|r" .. closeTag
+                        elseif display:sub(-1) == "]" then
                             return openTag .. display:sub(1, -2) .. " " .. sn .. "]" .. closeTag
                         else
                             return openTag .. display .. " " .. sn .. closeTag
