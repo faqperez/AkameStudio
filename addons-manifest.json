@@ -1,18 +1,18 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "addons": [
     {
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "1.2.6",
+      "version": "1.3.0",
       "category": "Esencial",
       "required": true,
       "recommended": true,
-      "description": "Panel /akame con tus rasgos custom (Fe Inquebrantable, raciales WC3, World PvP) y saldo de Puntos de Lealtad.",
+      "description": "Panel /akame, Pase de Batalla (/bp), Bienvenida (/bienvenida) y Guía estilo Zygor (/guia).",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "5da2f3fc2b5c1051a5c9374312527d7aa0293317c9ef7d9be3238bbffbf84d18",
-      "size": 14267,
+      "sha256": "5ccb97222044dc791e0e6947bebb299b51709524e670ba92da8d8dd3cca1e2ed",
+      "size": 23761,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
     {

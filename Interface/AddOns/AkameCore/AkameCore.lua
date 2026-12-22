@@ -173,19 +173,28 @@ for i = 1, 5 do
     rows[i] = row
 end
 
--- Botones inferiores (Pase de Batalla, Tienda, Reportar Bug, Actualizar)
+-- Botones inferiores (Pase, Guía Rutas, Tienda, Bug, Actualizar)
 local bpBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-bpBtn:SetSize(112, 26)
-bpBtn:SetPoint("BOTTOMLEFT", 16, 16)
-bpBtn:SetText("Pase de Batalla")
+bpBtn:SetSize(96, 26)
+bpBtn:SetPoint("BOTTOMLEFT", 14, 16)
+bpBtn:SetText("Pase Batalla")
 bpBtn:SetScript("OnClick", function()
     frame:Hide()
     if AkameBattlePass_Toggle then AkameBattlePass_Toggle() else print("|cffffd100[Akame]:|r Actualiza AkameCore desde el Launcher.") end
 end)
 
+local guideBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+guideBtn:SetSize(84, 26)
+guideBtn:SetPoint("LEFT", bpBtn, "RIGHT", 4, 0)
+guideBtn:SetText("Guía Rutas")
+guideBtn:SetScript("OnClick", function()
+    frame:Hide()
+    if AkameGuide_Toggle then AkameGuide_Toggle() else print("|cffffd100[Akame]:|r Actualiza AkameCore desde el Launcher.") end
+end)
+
 local storeBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-storeBtn:SetSize(94, 26)
-storeBtn:SetPoint("LEFT", bpBtn, "RIGHT", 6, 0)
+storeBtn:SetSize(72, 26)
+storeBtn:SetPoint("LEFT", guideBtn, "RIGHT", 4, 0)
 storeBtn:SetText("Tienda")
 storeBtn:SetScript("OnClick", function()
     frame:Hide()
@@ -193,8 +202,8 @@ storeBtn:SetScript("OnClick", function()
 end)
 
 local bugBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-bugBtn:SetSize(108, 26)
-bugBtn:SetPoint("LEFT", storeBtn, "RIGHT", 6, 0)
+bugBtn:SetSize(88, 26)
+bugBtn:SetPoint("LEFT", storeBtn, "RIGHT", 4, 0)
 bugBtn:SetText("Reportar Bug")
 bugBtn:SetScript("OnClick", function()
     frame:Hide()
@@ -202,8 +211,8 @@ bugBtn:SetScript("OnClick", function()
 end)
 
 local syncBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-syncBtn:SetSize(96, 26)
-syncBtn:SetPoint("LEFT", bugBtn, "RIGHT", 6, 0)
+syncBtn:SetSize(76, 26)
+syncBtn:SetPoint("LEFT", bugBtn, "RIGHT", 4, 0)
 syncBtn:SetText("Actualizar")
 syncBtn:SetScript("OnClick", function() AkameCore_Send("SYNC") end)
 
