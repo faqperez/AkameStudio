@@ -373,6 +373,28 @@ if GameTooltip then
     end)
 end
 
+-- Mostrar [Apellido] en todos los canales del chat (General, Defensa, Guild, Grupo, Banda, Decir, Gritar)
+if ChatFrame_AddMessageEventFilter then
+    local function AkameSurnameChatFilter(_, _, msg, author, ...)
+        local sn = AkameCore.State and AkameCore.State.surname
+        if not sn or sn == "" or type(msg) ~= "string" then return false end
+        local myName = UnitName("player")
+        if author and myName and (author == myName or author:match("^([^%-]+)") == myName) then
+            if not msg:find("[" .. sn .. "]", 1, true) then
+                return false, "|cffffd100[" .. sn .. "]|r " .. msg, author, ...
+            end
+        end
+        return false
+    end
+    for _, evName in ipairs({
+        "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_CHANNEL",
+        "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_PARTY",
+        "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
+    }) do
+        ChatFrame_AddMessageEventFilter(evName, AkameSurnameChatFilter)
+    end
+end
+
 SLASH_AKAMECORE1 = "/akame"
 SLASH_AKAMECORE2 = "/rasgos"
 SlashCmdList["AKAMECORE"] = AkameCore_Toggle
