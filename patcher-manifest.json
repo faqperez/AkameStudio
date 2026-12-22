@@ -1,5 +1,5 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "files": [
     {
       "path": "Data/patch-4.MPQ",
@@ -58,14 +58,14 @@
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.lua",
-      "sha256": "ff70406ead9d1b9bbdb3ef099279d154b7a79eae7af0705dae41403794ba23cd",
-      "size": 10423
+      "sha256": "8a9ca6ba67ec26119aefe17108dca23ad63a7c005594a0312fb43be7517bcaaf",
+      "size": 14684
     },
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.toc",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.toc",
-      "sha256": "ff70406ead9d1b9bbdb3ef099279d154b7a79eae7af0705dae41403794ba23cd",
-      "size": 10423
+      "sha256": "c0e73db9714812f216a9c25d89b9b5b014e1ea42726ee2d316e8bebfb3a8b5ff",
+      "size": 304
     },
     {
       "path": "Interface/AddOns/AkameStore/AkameStore.lua",
@@ -90,6 +90,12 @@
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameBugReport/AkameBugReport.toc",
       "sha256": "25612ef52c7637c47338e7e90f04cca4dcb6ee12c1befe1b3603d75893c75621",
       "size": 261
+    },
+    {
+      "path": "Interface/AddOns/AkameCore/AkameBattlePass.lua",
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameBattlePass.lua",
+      "sha256": "418e916d74e93342d2a5f3a77197778f2307e1613f24e79ca08be095a66a7960",
+      "size": 19365
     }
   ]
 }

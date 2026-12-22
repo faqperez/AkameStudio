@@ -4,7 +4,7 @@
 
 local PREFIX = "AKAME_API"
 AkameCore = AkameCore or {}
-AkameCore.LatestAkameUIVersion = "3.1.9"
+AkameCore.LatestAkameUIVersion = "3.2.1"
 AkameCore.State = {
     points = 0,
     ac = 0,
@@ -173,19 +173,28 @@ for i = 1, 5 do
     rows[i] = row
 end
 
--- Botones inferiores
+-- Botones inferiores (Pase de Batalla, Tienda, Reportar Bug, Actualizar)
+local bpBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+bpBtn:SetSize(112, 26)
+bpBtn:SetPoint("BOTTOMLEFT", 16, 16)
+bpBtn:SetText("Pase de Batalla")
+bpBtn:SetScript("OnClick", function()
+    frame:Hide()
+    if AkameBattlePass_Toggle then AkameBattlePass_Toggle() else print("|cffffd100[Akame]:|r Actualiza AkameCore desde el Launcher.") end
+end)
+
 local storeBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-storeBtn:SetSize(124, 26)
-storeBtn:SetPoint("BOTTOMLEFT", 20, 16)
-storeBtn:SetText("Tienda In-Game")
+storeBtn:SetSize(94, 26)
+storeBtn:SetPoint("LEFT", bpBtn, "RIGHT", 6, 0)
+storeBtn:SetText("Tienda")
 storeBtn:SetScript("OnClick", function()
     frame:Hide()
     if AkameStore_Toggle then AkameStore_Toggle() else print("|cffffd100[Akame]:|r Activa el addon AkameStore.") end
 end)
 
 local bugBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-bugBtn:SetSize(124, 26)
-bugBtn:SetPoint("BOTTOM", 0, 16)
+bugBtn:SetSize(108, 26)
+bugBtn:SetPoint("LEFT", storeBtn, "RIGHT", 6, 0)
 bugBtn:SetText("Reportar Bug")
 bugBtn:SetScript("OnClick", function()
     frame:Hide()
@@ -193,8 +202,8 @@ bugBtn:SetScript("OnClick", function()
 end)
 
 local syncBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-syncBtn:SetSize(124, 26)
-syncBtn:SetPoint("BOTTOMRIGHT", -20, 16)
+syncBtn:SetSize(96, 26)
+syncBtn:SetPoint("LEFT", bugBtn, "RIGHT", 6, 0)
 syncBtn:SetText("Actualizar")
 syncBtn:SetScript("OnClick", function() AkameCore_Send("SYNC") end)
 
