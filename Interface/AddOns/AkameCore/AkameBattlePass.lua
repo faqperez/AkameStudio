@@ -34,7 +34,7 @@ end
 
 -- Ventana principal
 local frame = CreateFrame("Frame", "AkameBattlePassFrame", UIParent)
-frame:SetSize(860, 510)
+frame:SetSize(920, 510)
 frame:SetPoint("CENTER")
 frame:SetFrameStrata("DIALOG")
 frame:SetBackdrop({
@@ -63,12 +63,16 @@ topLine:SetHeight(2)
 
 -- Título y botón cerrar
 local titleFS = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-titleFS:SetPoint("TOPLEFT", 18, -14)
+titleFS:SetPoint("TOPLEFT", 18, -12)
+titleFS:SetWidth(520)
+titleFS:SetJustifyH("LEFT")
 titleFS:SetTextColor(1, 0.85, 0.30)
 titleFS:SetText("PASE DE BATALLA — AKAME WOW")
 
 local subFS = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 subFS:SetPoint("TOPLEFT", titleFS, "BOTTOMLEFT", 0, -4)
+subFS:SetWidth(540)
+subFS:SetJustifyH("LEFT")
 subFS:SetTextColor(0.75, 0.78, 0.86)
 subFS:SetText("Progreso por cuenta · Login diario (1/día), misiones y mazmorras")
 
@@ -229,8 +233,8 @@ for i = 1, 10 do
     local col = (i - 1) % 5
     local row = math.floor((i - 1) / 5)
     local card = CreateFrame("Frame", nil, tiersContainer)
-    card:SetSize(160, 182)
-    card:SetPoint("TOPLEFT", col * 166, -row * 190)
+    card:SetSize(172, 182)
+    card:SetPoint("TOPLEFT", col * 178, -row * 190)
     card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
     card:SetBackdropColor(0.055, 0.060, 0.090, 0.95)
     card:SetBackdropBorderColor(0.20, 0.22, 0.30, 1)
@@ -293,7 +297,8 @@ for i = 1, 8 do
 end
 
 local function RefreshHeader()
-    titleFS:SetText(string.upper(bpState.title) .. "  |cff94a3b8(" .. bpState.daysLeft .. " días restantes)|r")
+    titleFS:SetText(string.upper(bpState.title))
+    subFS:SetText("|cff38bdf8" .. bpState.daysLeft .. " días restantes|r  •  Progreso por cuenta (login diario, misiones y mazmorras)")
     local xpInLvl = bpState.xp % bpState.xpPerLevel
     xpBar:SetMinMaxValues(0, bpState.xpPerLevel)
     xpBar:SetValue(bpState.level >= bpState.maxLevel and bpState.xpPerLevel or xpInLvl)
@@ -452,6 +457,7 @@ ev:SetScript("OnEvent", function(_, _, prefix, msg)
         bpState.claimedCount = tonumber(parts[11]) or 0
         bpState.acBalance  = tonumber(parts[12]) or 0
         RefreshHeader()
+        if #bpTiers > 0 then RenderTiers() end
     elseif msg:sub(1, 14) == "BP_PAGE_CLEAR|" then
         bpTiers = {}
     elseif msg:sub(1, 8) == "BP_TIER|" then
