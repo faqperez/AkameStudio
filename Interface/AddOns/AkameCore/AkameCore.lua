@@ -348,9 +348,24 @@ evt:SetScript("OnEvent", function(self, event, prefix, msg)
             AkameCore.State.ac = tonumber(ac) or 0
             AkameCore_Refresh()
             if AkameStore_OnPointsUpdated then AkameStore_OnPointsUpdated(AkameCore.State.points, AkameCore.State.ac) end
+        elseif cmd == "SURNAME" then
+            local _, sn = strsplit("|", msg)
+            AkameCore.State.surname = sn or ""
         end
     end
 end)
+
+-- Mostrar <Casa Apellido> en el Tooltip de unidad del jugador
+if GameTooltip then
+    GameTooltip:HookScript("OnTooltipSetUnit", function(tip)
+        local sn = AkameCore.State and AkameCore.State.surname
+        if not sn or sn == "" then return end
+        local _, unit = tip:GetUnit()
+        if unit and UnitIsUnit(unit, "player") then
+            tip:AddLine("<Casa " .. sn .. ">", 0.96, 0.80, 0.28)
+        end
+    end)
+end
 
 SLASH_AKAMECORE1 = "/akame"
 SLASH_AKAMECORE2 = "/rasgos"

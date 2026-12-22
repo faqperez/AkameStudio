@@ -354,7 +354,12 @@ local function RenderTiers()
 
             local function FillSlot(slot, entry, title, icon, claimed, isPrem)
                 slot.itemEntry = entry
-                slot.icon:SetTexture("Interface\\Icons\\" .. (icon ~= "" and icon or "INV_Misc_Gift_01"))
+                local realIcon = (entry and entry > 0 and GetItemIcon) and GetItemIcon(entry) or nil
+                if realIcon then
+                    slot.icon:SetTexture(realIcon)
+                else
+                    slot.icon:SetTexture("Interface\\Icons\\" .. (icon ~= "" and icon or "INV_Misc_Gift_01"))
+                end
                 slot.label:SetText(title)
                 local canClaim = unlocked and (not claimed) and ((not isPrem) or bpState.isPremium)
                 if claimed then
