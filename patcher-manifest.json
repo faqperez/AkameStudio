@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "files": [
     {
       "path": "Data/patch-4.MPQ",
@@ -58,14 +58,14 @@
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.lua",
-      "sha256": "f4427a59b67707e2bb99be714dee25a1bf62685da1399c091bc45fcd9ef559f2",
-      "size": 5324
+      "sha256": "ff70406ead9d1b9bbdb3ef099279d154b7a79eae7af0705dae41403794ba23cd",
+      "size": 10423
     },
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.toc",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.toc",
-      "sha256": "f4427a59b67707e2bb99be714dee25a1bf62685da1399c091bc45fcd9ef559f2",
-      "size": 5324
+      "sha256": "ff70406ead9d1b9bbdb3ef099279d154b7a79eae7af0705dae41403794ba23cd",
+      "size": 10423
     },
     {
       "path": "Interface/AddOns/AkameStore/AkameStore.lua",
