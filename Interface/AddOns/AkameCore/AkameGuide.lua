@@ -97,6 +97,15 @@ local ZONE_TO_MAPINFO = {
     ["Bosque del Ocaso"] = "Duskwood",
     ["Loch Modan"] = "LochModan",
     ["Montañas Crestagrana"] = "Redridge",
+    ["Costa Oscura"] = "Darkshore",
+    ["Entrañas"] = "Undercity",
+    ["Orgrimmar"] = "Ogrimmar",
+    ["Ventormenta"] = "Stormwind",
+    ["Forjaz"] = "Ironforge",
+    ["Cima del Trueno"] = "ThunderBluff",
+    ["Darnassus"] = "Darnassis",
+    ["Ciudad de Lunargenta"] = "SilvermoonCity",
+    ["El Exodar"] = "TheExodar",
 }
 
 local function IsMapMatchingZone(zoneName)
@@ -124,10 +133,35 @@ local function GetActiveRoute()
     local _, pClass = UnitClass("player")
     local out = {}
     if routeMode == "main" then
+        local myTag = isA and "A" or "H"
+        local seenQ = {}
         for _, st in ipairs(raw) do
             if RaceMatches(st.f, pRace) and (not st.cl or st.cl == "" or st.cl == pClass) then
                 table.insert(out, st)
+                if st.q then seenQ[st.q] = true end
             end
+        end
+        -- Inyectar automáticamente misiones de CLASE y CUSTOM del servidor para esta raza/clase
+        local extraList = {}
+        for _, cs in ipairs(_G.AKAME_GUIDE_CLASSES or {}) do
+            if (not cs.d or cs.d == "B" or cs.d == myTag)
+               and RaceMatches(cs.f, pRace)
+               and (not cs.cl or cs.cl == "" or cs.cl == pClass)
+               and not seenQ[cs.q] then
+                table.insert(extraList, cs)
+                seenQ[cs.q] = true
+            end
+        end
+        table.sort(extraList, function(a, b) return (a.l or 1) < (b.l or 1) end)
+        for _, cs in ipairs(extraList) do
+            local insPos = #out + 1
+            for i, st in ipairs(out) do
+                if (st.l or 1) > (cs.l or 1) then
+                    insPos = i
+                    break
+                end
+            end
+            table.insert(out, insPos, cs)
         end
     elseif routeMode == "alt_basic" then
         for _, st in ipairs(alt) do
@@ -358,7 +392,7 @@ accent:SetPoint("TOPLEFT", 1, -1); accent:SetPoint("TOPRIGHT", -1, -1); accent:S
 
 local headerTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 headerTitle:SetPoint("TOPLEFT", 14, -10); headerTitle:SetTextColor(1, 0.85, 0.30)
-headerTitle:SetText("AKAME GUIDE v2.3")
+headerTitle:SetText("AKAME GUIDE v2.4")
 
 local badgeFS = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 badgeFS:SetPoint("TOPLEFT", headerTitle, "BOTTOMLEFT", 0, -2); badgeFS:SetTextColor(0.70, 0.75, 0.85)
@@ -612,6 +646,7 @@ slotsListFS:SetJustifyH("LEFT"); slotsListFS:SetJustifyV("TOP"); slotsListFS:Set
 -- 5. Actualización de Flecha y Render Principal
 -- ─────────────────────────────────────────────────────────────────────────────
 local arrowT = 0
+local lastMapSyncT = 0
 floatArrow:SetScript("OnUpdate", function(_, elapsed)
     arrowT = arrowT + (elapsed or 0)
     if arrowT < 0.05 then return end
@@ -631,35 +666,39 @@ floatArrow:SetScript("OnUpdate", function(_, elapsed)
 
     local meta = ACTION_META[st.a] or ACTION_META.A
     local wantMap = ZONE_TO_MAPINFO[st.z or ""]
-    local px, py = GetPlayerMapPosition("player")
-    if (not px or (px == 0 and py == 0)) and (not _G.WorldMapFrame or not _G.WorldMapFrame:IsShown()) and SetMapToCurrentZone then
-        SetMapToCurrentZone()
-        px, py = GetPlayerMapPosition("player")
-    end
     local curMap = (GetMapInfo and GetMapInfo()) or ""
+    local px, py = GetPlayerMapPosition("player")
+    local mapClosed = (not _G.WorldMapFrame or not _G.WorldMapFrame:IsShown())
+    local now = GetTime and GetTime() or 0
+    -- Si el mapa interno quedó en otro continente/zona (ej. Reinos del Este), resincronizar a la zona actual
+    if mapClosed and SetMapToCurrentZone and (now - lastMapSyncT) >= 0.4 then
+        local needSync = (not px or (px == 0 and py == 0)) or (wantMap and curMap:lower() ~= wantMap:lower())
+        if needSync then
+            lastMapSyncT = now
+            SetMapToCurrentZone()
+            curMap = (GetMapInfo and GetMapInfo()) or ""
+            px, py = GetPlayerMapPosition("player")
+        end
+    end
     local sameZone = (wantMap and curMap ~= "" and curMap:lower() == wantMap:lower()) or (not wantMap and routeMode ~= "dungeons")
 
-    if px and py and (px > 0 or py > 0) then
+    if sameZone and px and py and (px > 0 or py > 0) then
         local dx = (st.x / 100) - px
         local dy = py - (st.y / 100)
         local pct = math.floor(math.sqrt(dx * dx + dy * dy) * 100 + 0.5)
         local rel = math.atan2(-dx, dy) - (GetPlayerFacing and GetPlayerFacing() or 0)
         RotateTexture(floatArrowTex, rel)
-        if sameZone then
-            if pct <= 3 then
-                floatArrowTex:SetVertexColor(0.20, 1.0, 0.45, 1)
-                floatDistFS:SetText("¡Aquí mismo! (" .. pct .. "%)")
-            else
-                floatArrowTex:SetVertexColor(1, 0.84, 0.14, 1)
-                floatDistFS:SetText(string.format("%s · %.1f, %.1f · %d%%", st.z, st.x, st.y, pct))
-            end
+        if pct <= 3 then
+            floatArrowTex:SetVertexColor(0.20, 1.0, 0.45, 1)
+            floatDistFS:SetText("¡Aquí mismo! (" .. pct .. "%)")
         else
-            floatArrowTex:SetVertexColor(0.35, 0.78, 1.0, 1)
-            floatDistFS:SetText("Ir a: " .. (st.z or "") .. string.format(" (%.1f, %.1f)", st.x, st.y))
+            floatArrowTex:SetVertexColor(1, 0.84, 0.14, 1)
+            floatDistFS:SetText(string.format("%s · %.1f, %.1f · %d%%", st.z, st.x, st.y, pct))
         end
     else
+        RotateTexture(floatArrowTex, 0)
         floatArrowTex:SetVertexColor(0.35, 0.78, 1.0, 1)
-        floatDistFS:SetText("Ir a: " .. (st.z or ""))
+        floatDistFS:SetText("Ir a: " .. (st.z or "") .. string.format(" (%.1f, %.1f)", st.x or 0, st.y or 0))
     end
 
     miniTitle:SetText(string.format("%s[%s]|r %s", meta.color, meta.tag, st.t or ""))
@@ -709,7 +748,8 @@ function _G.AkameGuide_Render()
         local meta = ACTION_META[st.a] or ACTION_META.A
         if allowed then
             local abTag = (st.q and abandonedMap[st.q]) and "  |cffff5555[ABANDONADA]|r" or ""
-            stepBadge:SetText(string.format("%s[%s]|r  Paso %d / %d  •  Misión #%d  •  Nvl %d+%s", meta.color, meta.tag, curStepIdx, #route, st.q or 0, st.l or 1, abTag))
+            local kTag = (st.k == "custom") and "  |cffe879f9[CUSTOM]|r" or ((st.k == "class") and "  |cff38bdf8[CLASE]|r" or "")
+            stepBadge:SetText(string.format("%s[%s]|r%s  Paso %d / %d  •  Misión #%d  •  Nvl %d+%s", meta.color, meta.tag, kTag, curStepIdx, #route, st.q or 0, st.l or 1, abTag))
             stepTitle:SetText(st.t or "")
             stepZone:SetText(string.format("%s  (%.1f, %.1f)", st.z or "", st.x or 0, st.y or 0))
             local log = activeLog[st.q]
@@ -764,7 +804,8 @@ function _G.AkameGuide_Render()
                 if CanAccessTier(ns.r) then
                     local nm = ACTION_META[ns.a] or ACTION_META.A
                     local doneTag = IsStepDone(ns) and " |cff22c55e(Hecha)|r" or ((ns.q and abandonedMap[ns.q]) and " |cffff5555(Aband.)|r" or "")
-                    row.fs:SetText(string.format("%s[%s]|r %s |cff64748b(%s)|r%s", nm.color, nm.tag:sub(1,1), (ns.t or ""):sub(1, 34), ns.z or "", doneTag))
+                    local kPre = (ns.k == "custom") and "|cffe879f9★|r " or ((ns.k == "class") and "|cff38bdf8◆|r " or "")
+                    row.fs:SetText(string.format("%s%s[%s]|r %s |cff64748b(%s)|r%s", kPre, nm.color, nm.tag:sub(1,1), (ns.t or ""):sub(1, 32), ns.z or "", doneTag))
                     row:SetScript("OnClick", function() curStepIdx = idx; _G.AkameGuide_Render() end)
                 else
                     row.fs:SetText("|cff64748b[BLOQ] Paso protegido — Mejora tu plan en 'Mi Plan'|r")

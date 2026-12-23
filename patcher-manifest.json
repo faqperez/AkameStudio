@@ -1,5 +1,5 @@
 {
-  "version": "2.1.10",
+  "version": "2.1.11",
   "files": [
     {
       "path": "Data/patch-4.MPQ",
@@ -58,14 +58,14 @@
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.lua",
-      "sha256": "f88185fc2fda990e8a620a2ead71ed896eee54939d6f2206375c771c8ebe213d",
+      "sha256": "ad528cccf90b935b3a111d299f4bcd1a1c202ebd81f9dade9de3e9eea2bfaaa6",
       "size": 20201
     },
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.toc",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.toc",
-      "sha256": "1a5f4b91c513d14ca40342b6fd195fe6f094eff352468ef8a87565a3bccd6f0a",
-      "size": 436
+      "sha256": "7368871eee0f8b7f6c5a9aaa7ec93f173aced530e547302bd50bf36043ed6e2e",
+      "size": 464
     },
     {
       "path": "Interface/AddOns/AkameStore/AkameStore.lua",
@@ -106,8 +106,8 @@
     {
       "path": "Interface/AddOns/AkameCore/AkameGuide.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameGuide.lua",
-      "sha256": "fe541738a3d718a5707559513830212da8af86b12342567c5e1b91b4ddd6f7d5",
-      "size": 49660
+      "sha256": "c4d4a72769223e06cdcb258346a48c202d1537a00d996735a8495490f31a70c7",
+      "size": 51584
     },
     {
       "path": "Interface/AddOns/AkameCore/AkameMarket.lua",
@@ -132,6 +132,12 @@
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameGuide_Data_Dungeons.lua",
       "sha256": "3c1860c411a8c5d156dc59ee67522f12750899f0ecb03861e5b0e282a2482233",
       "size": 11265
+    },
+    {
+      "path": "Interface/AddOns/AkameCore/AkameGuide_Data_Classes.lua",
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameGuide_Data_Classes.lua",
+      "sha256": "08bdb9c6fd9fd5c373d0d3078d70c15c2d5725a4bdad9f2a6bb5bf88b133509b",
+      "size": 20562
     }
   ]
 }
