@@ -1,18 +1,18 @@
 {
-  "version": "2.0.6",
+  "version": "2.0.7",
   "addons": [
     {
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "category": "Esencial",
       "required": true,
       "recommended": true,
-      "description": "Panel /akame, Pase de Batalla (/bp), Bienvenida, AkameGuide v2.0 (1.008 pasos reales DB estilo Zygor+Factoruide) y Mercado P2P AC (/p2p).",
+      "description": "Panel /akame, Pase (/bp), AkameGuide v2.1 (1.764 pasos reales, rutas Alt. B\u00e1sico/Pro + pin en Mapa del Mundo) y Mercado P2P AC (/p2p).",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "b9391a8e618c20ad9c51d435c4510b947b98f1b74063f0381f8e6bb533ed839c",
-      "size": 56980,
+      "sha256": "d50f4aa4c1f353f08d881f67501a6e0295f8d89146f4c5097f4259eca93690f8",
+      "size": 77390,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
     {

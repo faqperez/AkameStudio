@@ -65,24 +65,35 @@ local function RaceMatches(filterStr, playerRace)
     return false
 end
 
+local routeMode = "main" -- "main" | "alt_basic" | "alt_pro"
 local cachedRoute = nil
+local cachedMode = nil
 local function GetActiveRoute()
-    if cachedRoute then return cachedRoute end
-    local raw = (UnitFactionGroup("player") == "Alliance")
-        and (_G.AKAME_GUIDE_ALLIANCE or {})
-        or (_G.AKAME_GUIDE_HORDE or {})
+    if cachedRoute and cachedMode == routeMode then return cachedRoute end
+    local isA = (UnitFactionGroup("player") == "Alliance")
+    local raw = isA and (_G.AKAME_GUIDE_ALLIANCE or {}) or (_G.AKAME_GUIDE_HORDE or {})
+    local alt = isA and (_G.AKAME_GUIDE_ALLIANCE_ALT or {}) or (_G.AKAME_GUIDE_HORDE_ALT or {})
     local _, pRace = UnitRace("player")
     local _, pClass = UnitClass("player")
     local out = {}
-    for _, st in ipairs(raw) do
-        local rOk = RaceMatches(st.f, pRace)
-        local cOk = (not st.cl or st.cl == "" or st.cl == pClass)
-        if rOk and cOk then
+    if routeMode == "main" then
+        for _, st in ipairs(raw) do
+            if RaceMatches(st.f, pRace) and (not st.cl or st.cl == "" or st.cl == pClass) then
+                table.insert(out, st)
+            end
+        end
+    elseif routeMode == "alt_basic" then
+        for _, st in ipairs(alt) do
+            if st.r == "basic" then table.insert(out, st) end
+        end
+    else
+        for _, st in ipairs(alt) do
             table.insert(out, st)
         end
     end
     if #out == 0 then out = raw end
     cachedRoute = out
+    cachedMode = routeMode
     return out
 end
 
@@ -253,7 +264,7 @@ accent:SetPoint("TOPLEFT", 1, -1); accent:SetPoint("TOPRIGHT", -1, -1); accent:S
 
 local headerTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 headerTitle:SetPoint("TOPLEFT", 14, -10); headerTitle:SetTextColor(1, 0.85, 0.30)
-headerTitle:SetText("AKAME GUIDE v2.0 — ZYGOR + FACTORUIDE")
+headerTitle:SetText("AKAME GUIDE v2.1 — ZYGOR + FACTORUIDE")
 
 local badgeFS = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 badgeFS:SetPoint("TOPLEFT", headerTitle, "BOTTOMLEFT", 0, -2); badgeFS:SetTextColor(0.70, 0.75, 0.85)
@@ -333,7 +344,93 @@ stepDesc:SetTextColor(0.90, 0.92, 0.96)
 
 local queueHeader = routeView:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 queueHeader:SetPoint("TOPLEFT", 12, -138); queueHeader:SetTextColor(0.75, 0.80, 0.90)
-queueHeader:SetText("PRÓXIMOS PASOS EN TU RUTA (clic para saltar):")
+queueHeader:SetText("RUTA:")
+
+local modeBtns = {}
+local function SetRouteMode(m)
+    routeMode = m
+    cachedRoute = nil
+    curStepIdx = 1
+    JumpToNextIncomplete(true)
+    if _G.AkameGuide_Render then _G.AkameGuide_Render() end
+end
+for idx, md in ipairs({
+    { k = "main",      lbl = "Principal",       x = 52,  w = 78 },
+    { k = "alt_basic", lbl = "Alt. Básico",     x = 134, w = 88 },
+    { k = "alt_pro",   lbl = "Todas (Pro)",     x = 226, w = 96 },
+}) do
+    local mb = CreateFrame("Button", nil, routeView)
+    mb:SetSize(md.w, 18); mb:SetPoint("TOPLEFT", md.x, -135)
+    mb:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    mb:SetBackdropColor(0.10, 0.11, 0.16, 0.95); mb:SetBackdropBorderColor(0.28, 0.30, 0.42, 1)
+    local fs = mb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); fs:SetPoint("CENTER"); fs:SetText(md.lbl)
+    mb:SetScript("OnClick", function() SetRouteMode(md.k) end)
+    modeBtns[md.k] = mb
+end
+
+-- Pin visual en el Mapa del Mundo (WorldMapDetailFrame)
+local mapPin = nil
+local function EnsureWorldMapPin()
+    if mapPin or not _G.WorldMapDetailFrame then return end
+    local parent = _G.WorldMapDetailFrame
+    local p = CreateFrame("Button", "AkameGuideWorldMapPin", parent)
+    p:SetSize(26, 26)
+    p:SetFrameLevel(parent:GetFrameLevel() + 12)
+    local bg = p:CreateTexture(nil, "BACKGROUND")
+    bg:SetSize(26, 26); bg:SetPoint("CENTER")
+    bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    bg:SetVertexColor(0.05, 0.05, 0.08, 0.85)
+    local ic = p:CreateTexture(nil, "OVERLAY")
+    ic:SetSize(20, 20); ic:SetPoint("CENTER")
+    ic:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_1")
+    p.ring = bg; p.ic = ic
+    p:SetScript("OnEnter", function(self)
+        local st = GetActiveRoute()[curStepIdx]
+        if not st then return end
+        local tip = _G.WorldMapTooltip or GameTooltip
+        tip:SetOwner(self, "ANCHOR_RIGHT")
+        local m = ACTION_META[st.a] or ACTION_META.A
+        tip:AddLine(string.format("%s[%s]|r %s", m.color, m.tag, st.t or ""), 1, 1, 1)
+        tip:AddLine(st.n or "", 0.85, 0.90, 0.98, true)
+        tip:AddLine(string.format("%s (%.1f, %.1f) — AkameGuide", st.z or "", st.x or 0, st.y or 0), 1, 0.82, 0.25)
+        tip:Show()
+    end)
+    p:SetScript("OnLeave", function()
+        if _G.WorldMapTooltip then _G.WorldMapTooltip:Hide() end
+        GameTooltip:Hide()
+    end)
+    p:Hide()
+    mapPin = p
+end
+
+local function UpdateWorldMapPin()
+    if not _G.WorldMapFrame or not _G.WorldMapFrame:IsShown() then return end
+    EnsureWorldMapPin()
+    if not mapPin then return end
+    local st = GetActiveRoute()[curStepIdx]
+    if not st or not st.x or not st.y then mapPin:Hide(); return end
+    local curZone = (GetRealZoneText and GetRealZoneText()) or ""
+    -- Mostrar si estamos viendo el mapa de esa zona (heurística por coincidencia parcial)
+    local zOk = (curZone == "" or not st.z or curZone:lower():find(st.z:sub(1, 6):lower(), 1, true))
+    local parent = _G.WorldMapDetailFrame
+    local w, h = parent:GetWidth(), parent:GetHeight()
+    if not w or w <= 0 or not h or h <= 0 or not zOk then mapPin:Hide(); return end
+    local px = (st.x / 100.0) * w
+    local py = -(st.y / 100.0) * h
+    mapPin:ClearAllPoints()
+    mapPin:SetPoint("CENTER", parent, "TOPLEFT", px, py)
+    if st.a == "A" then
+        mapPin.ic:SetTexture("Interface\\GossipFrame\\AvailableQuestIcon")
+    elseif st.a == "T" then
+        mapPin.ic:SetTexture("Interface\\GossipFrame\\ActiveQuestIcon")
+    else
+        mapPin.ic:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
+    end
+    mapPin:Show()
+end
+if _G.WorldMapFrame then
+    _G.WorldMapFrame:HookScript("OnShow", UpdateWorldMapPin)
+end
 
 local qRows = {}
 for i = 1, 5 do
@@ -473,6 +570,9 @@ function _G.AkameGuide_Render()
 
     if activeTab == "route" then
         routeView:Show()
+        for k, mb in pairs(modeBtns) do
+            mb:SetBackdropColor(k == routeMode and 0.78 or 0.10, k == routeMode and 0.16 or 0.11, k == routeMode and 0.20 or 0.16, 0.95)
+        end
         local st = route[curStepIdx] or route[1]
         if not st then return end
         local meta = ACTION_META[st.a] or ACTION_META.A
@@ -486,9 +586,12 @@ function _G.AkameGuide_Render()
             else
                 stepDesc:SetText(st.n or "")
             end
+        elseif st.r == "pro" then
+            stepDesc:SetText("|cffffd100Zona Alternativa Exclusiva Plan Pro.|r Activa el Plan Pro (450 AC / 5 PJs) en 'Mi Plan' para desbloquear todas las rutas alternativas.")
         else
             stepDesc:SetText("|cffff5555Bloqueado desde Nivel 21.|r Activa el Plan Básico (250 AC / 2 PJs) o Pro (450 AC / 5 PJs) en la pestaña 'Mi Plan'.")
         end
+        UpdateWorldMapPin()
 
         for i = 1, 5 do
             local idx = curStepIdx + i
@@ -564,7 +667,12 @@ ev:RegisterEvent("QUEST_QUERY_COMPLETE")
 ev:RegisterEvent("QUEST_DETAIL")
 ev:RegisterEvent("QUEST_PROGRESS")
 ev:RegisterEvent("QUEST_COMPLETE")
+ev:RegisterEvent("WORLD_MAP_UPDATE")
 ev:SetScript("OnEvent", function(_, event, arg1, arg2)
+    if event == "WORLD_MAP_UPDATE" then
+        UpdateWorldMapPin()
+        return
+    end
     if event == "QUEST_DETAIL" then
         if autoQuestEnabled and not IsShiftKeyDown() and floatArrow:IsShown() then
             local qID = GetQuestID and GetQuestID() or 0
