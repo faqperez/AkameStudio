@@ -212,10 +212,19 @@ end
 -- 2. Seguimiento en Vivo del Quest Log + Misiones Completadas (Auto-Avance)
 -- ─────────────────────────────────────────────────────────────────────────────
 local completedQuests = {}
+local sessionCompleted = {} -- [questID] = true para misiones entregadas en esta sesión (evita falso 'ABANDONADA')
+local sessionCompletedTitles = {} -- [lower title] = true
 local activeLog = {} -- [questID] = { title = string, complete = bool, objs = { "..." } }
 local hasLogSnapshot = false
 local lastAbandoned = nil -- { q = id, title = string, t = GetTime() }
 local abandonedMap = {} -- [questID] = true si el jugador la borró en esta sesión
+
+local function IsQuestCompletedSafe(qID, title)
+    if not qID then return false end
+    if completedQuests[qID] or sessionCompleted[qID] then return true end
+    if title and sessionCompletedTitles[title:lower()] then return true end
+    return false
+end
 
 local function RefreshQuestState()
     if GetQuestsCompleted then
@@ -249,7 +258,7 @@ local function RefreshQuestState()
     end
     if hasLogSnapshot then
         for qID, oldTitle in pairs(prev) do
-            if not activeLog[qID] and not completedQuests[qID] then
+            if not activeLog[qID] and not IsQuestCompletedSafe(qID, oldTitle) then
                 abandonedMap[qID] = true
                 lastAbandoned = { q = qID, title = oldTitle }
                 if DEFAULT_CHAT_FRAME then
@@ -263,7 +272,7 @@ end
 
 local function IsStepDone(st)
     if not st or not st.q then return false end
-    local done = completedQuests[st.q]
+    local done = IsQuestCompletedSafe(st.q, st.t)
     local log = activeLog[st.q]
     if st.a == "A" then return done or (log ~= nil) end
     if st.a == "C" then return done or (log ~= nil and log.complete) end
@@ -392,7 +401,7 @@ accent:SetPoint("TOPLEFT", 1, -1); accent:SetPoint("TOPRIGHT", -1, -1); accent:S
 
 local headerTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 headerTitle:SetPoint("TOPLEFT", 14, -10); headerTitle:SetTextColor(1, 0.85, 0.30)
-headerTitle:SetText("AKAME GUIDE v2.4")
+headerTitle:SetText("AKAME GUIDE v2.5")
 
 local badgeFS = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 badgeFS:SetPoint("TOPLEFT", headerTitle, "BOTTOMLEFT", 0, -2); badgeFS:SetTextColor(0.70, 0.75, 0.85)
@@ -930,6 +939,7 @@ end
 -- ─────────────────────────────────────────────────────────────────────────────
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("CHAT_MSG_ADDON")
+ev:RegisterEvent("CHAT_MSG_SYSTEM")
 ev:RegisterEvent("PLAYER_LEVEL_UP")
 ev:RegisterEvent("QUEST_LOG_UPDATE")
 ev:RegisterEvent("QUEST_ACCEPTED")
@@ -939,6 +949,30 @@ ev:RegisterEvent("QUEST_PROGRESS")
 ev:RegisterEvent("QUEST_COMPLETE")
 ev:RegisterEvent("WORLD_MAP_UPDATE")
 ev:SetScript("OnEvent", function(_, event, arg1, arg2)
+    if event == "CHAT_MSG_SYSTEM" and arg1 then
+        local doneTitle = arg1:match("^(.+) completada%.$") or arg1:match("^(.+) completed%.$")
+        if doneTitle then
+            sessionCompletedTitles[doneTitle:lower()] = true
+            for qID, info in pairs(activeLog) do
+                if info.title and info.title:lower() == doneTitle:lower() then
+                    sessionCompleted[qID] = true
+                    abandonedMap[qID] = nil
+                end
+            end
+            for _, rs in ipairs(GetActiveRoute()) do
+                if rs.t and rs.t:lower() == doneTitle:lower() and rs.q then
+                    sessionCompleted[rs.q] = true
+                    abandonedMap[rs.q] = nil
+                end
+            end
+            if QueryQuestsCompleted then pcall(QueryQuestsCompleted) end
+            RefreshQuestState()
+            local st = GetActiveRoute()[curStepIdx]
+            if st and IsStepDone(st) then JumpToNextIncomplete(false) end
+            if frame:IsShown() then _G.AkameGuide_Render() end
+        end
+        return
+    end
     if event == "WORLD_MAP_UPDATE" then
         UpdateWorldMapPin()
         return
@@ -958,6 +992,11 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2)
         end
         return
     elseif event == "QUEST_COMPLETE" then
+        local qID = GetQuestID and GetQuestID() or 0
+        if qID and qID > 0 then
+            sessionCompleted[qID] = true
+            abandonedMap[qID] = nil
+        end
         if autoQuestEnabled and not IsShiftKeyDown() and GetNumQuestChoices and GetNumQuestChoices() <= 1 and floatArrow:IsShown() then
             GetQuestReward(GetNumQuestChoices() == 1 and 1 or nil)
         end

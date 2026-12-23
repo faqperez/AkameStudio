@@ -1,18 +1,18 @@
 {
-  "version": "2.0.13",
+  "version": "2.0.14",
   "addons": [
     {
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "1.8.2",
+      "version": "1.8.3",
       "category": "Esencial",
       "required": true,
       "recommended": true,
-      "description": "Panel /akame, Pase (/bp), AkameGuide v2.4 (GPS corregido + 103 misiones de clase y custom) y Mercado P2P (/p2p).",
+      "description": "Panel /akame, Pase (/bp), AkameGuide v2.5 (PrevQuestID + coords reales de mobs + fix completadas) y Mercado P2P (/p2p).",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "fac8f7b95746546dc414020337af2bc6c7917e577c1b6115024de483d7e12b18",
-      "size": 92154,
+      "sha256": "e4260716722ab816782f56e82b5f88a285677aa0af76cbfac5090c1745171ea5",
+      "size": 93610,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
     {
@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Port EllesmereUI 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.2.5",
+      "version": "3.2.6",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
-      "description": "Suite Completa AkameUI v3.2.5 para WoW 3.3.5a: /aui, /auiedit, /unlock, /kb, camara/zoom y Skins+ Total.",
+      "description": "Suite Completa AkameUI v3.2.6: /aui, /auiedit, iconos de mision en nameplates corregidos, camara/zoom y Skins+.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "9adca1654622ed279f162de539d7548041f958a0062c6a05459f4bd88a1fabc6",
-      "size": 562726,
+      "sha256": "20d263336b4cdce4392f67d210314eb388a22d4dc8a70b3ad36885d51d58fc0f",
+      "size": 562778,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
