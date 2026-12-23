@@ -316,7 +316,7 @@ local function CheckInstalledAkameUIVersion()
         return
     end
 
-    DEFAULT_CHAT_FRAME:AddMessage("|cfff59e0b[Akame WoW - Actualización Disponible]|r: Tu addon |cffdc2626AkameUI|r está en la versión |cffff5555v" .. tostring(curVer) .. "|r y ya está disponible |cff22c55ev" .. latest .. "|r (Suite Completa EllesmereUI). Abre |cffffffffAkame Launcher > Addons|r para actualizarlo.")
+    DEFAULT_CHAT_FRAME:AddMessage("|cfff59e0b[Akame WoW - Actualización Disponible]|r: Tu addon |cffdc2626AkameUI|r está en la versión |cffff5555v" .. tostring(curVer) .. "|r y ya está disponible |cff22c55ev" .. latest .. "|r (Suite Completa AkameUI). Abre |cffffffffAkame Launcher > Addons|r para actualizarlo.")
 
     local alert = CreateFrame("Frame", "AkameCore_AddonUpdateBanner", UIParent)
     alert:SetSize(486, 56)
@@ -465,7 +465,7 @@ mplusEv:SetScript("OnEvent", function(_, ev)
     if ev == "PLAYER_ENTERING_WORLD" then
         if not mplusAnnounced then
             mplusAnnounced = true
-            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[AkameCore v1.6.0]|r Comandos: /akame · /bp · /guia · /p2p · /tienda")
+            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[AkameCore v1.7.0]|r Comandos: /akame · /bp · /guia · /p2p · /tienda")
         end
         return
     end

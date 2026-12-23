@@ -1,12 +1,12 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- AkameGuide v2.0 — Asistente Paso a Paso estilo Zygor + Factoruide
+-- AkameGuide v2.3 — Asistente Paso a Paso de Akame WoW
 --   * Rutas 100% reales generadas desde akame_world_335 + WorldMapArea.dbc
 --   * 508 pasos Horda + 500 pasos Alianza (8 zonas iniciales por raza + Nvl 12–80)
---   * Auto-avance en vivo (Quest Log + Quests Completadas), flecha flotante +
---     tira compacta con [ACEPTAR] / [OBJETIVO] / [ENTREGAR] y progreso X/Y
+--   * Auto-avance en vivo (Quest Log + Quests Completadas + detección de abandonos)
+--   * Flecha flotante + tira compacta con [ACEPTAR] / [OBJETIVO] / [ENTREGAR] y progreso X/Y
 --   * Auto-aceptar / Auto-entregar inteligente (desactiva manteniendo Shift)
---   * Prueba Gratis: 1–20 completo | Básico: 250 AC (2 PJs) | Pro: 450 AC (5 PJs)
---   Comandos: /guia | /rutas | /zygor
+--   * Prueba Gratis: Principal 1–20 | Básico: 250 AC (2 PJs) | Pro: 450 AC (5 PJs)
+--   Comandos: /guia | /rutas | /akameguia
 -- ─────────────────────────────────────────────────────────────────────────────
 
 local PREFIX = "AKAME_API"
@@ -55,7 +55,7 @@ local PROFESSIONS_GUIDE = {
 }
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- 1. Filtrado Personalizado por Facción, Raza y Clase (estilo Factoruide)
+-- 1. Filtrado Personalizado por Facción, Raza y Clase
 -- ─────────────────────────────────────────────────────────────────────────────
 local function RaceMatches(filterStr, playerRace)
     if not filterStr or filterStr == "" then return true end
@@ -153,13 +153,14 @@ end
 
 local function CanAccessTier(req)
     local lvl = UnitLevel("player") or 1
-    if routeMode == "dungeons" then
+    if routeMode == "dungeons" or routeMode == "alt_pro" or req == "pro" then
         return (gState.plan == "pro") and gState.assigned
     end
+    if routeMode == "alt_basic" or req == "basic" then
+        return (gState.plan == "basic" or gState.plan == "pro") and gState.assigned
+    end
     if req == "free" or lvl <= 20 then return true end
-    if req == "basic" then return (gState.plan == "basic" or gState.plan == "pro") and gState.assigned end
-    if req == "pro" then return (gState.plan == "pro") and gState.assigned end
-    return false
+    return (gState.plan == "basic" or gState.plan == "pro") and gState.assigned
 end
 
 local function RotateTexture(tex, angle)
@@ -177,7 +178,10 @@ end
 -- 2. Seguimiento en Vivo del Quest Log + Misiones Completadas (Auto-Avance)
 -- ─────────────────────────────────────────────────────────────────────────────
 local completedQuests = {}
-local activeLog = {} -- [questID] = { complete = bool, objs = { "..." } }
+local activeLog = {} -- [questID] = { title = string, complete = bool, objs = { "..." } }
+local hasLogSnapshot = false
+local lastAbandoned = nil -- { q = id, title = string, t = GetTime() }
+local abandonedMap = {} -- [questID] = true si el jugador la borró en esta sesión
 
 local function RefreshQuestState()
     if GetQuestsCompleted then
@@ -186,10 +190,16 @@ local function RefreshQuestState()
             if type(tmp) == "table" then completedQuests = tmp end
         end)
     end
+    local prev = {}
+    if hasLogSnapshot then
+        for qID, info in pairs(activeLog) do
+            prev[qID] = info.title or ("Misión #" .. qID)
+        end
+    end
     wipe(activeLog)
     local numEntries = GetNumQuestLogEntries and GetNumQuestLogEntries() or 0
     for i = 1, numEntries do
-        local _, _, _, _, isHeader, _, isComplete, _, qID = GetQuestLogTitle(i)
+        local qTitle, _, _, _, isHeader, _, isComplete, _, qID = GetQuestLogTitle(i)
         if not isHeader and qID and qID > 0 then
             local objs = {}
             local nObj = GetNumQuestLeaderBoards and GetNumQuestLeaderBoards(i) or 0
@@ -199,9 +209,22 @@ local function RefreshQuestState()
                     table.insert(objs, (done and "|cff22c55e✓ " or "|cffffffff• ") .. txt .. "|r")
                 end
             end
-            activeLog[qID] = { complete = (isComplete == 1 or isComplete == true), objs = objs }
+            activeLog[qID] = { title = qTitle or ("Misión #" .. qID), complete = (isComplete == 1 or isComplete == true), objs = objs }
+            abandonedMap[qID] = nil
         end
     end
+    if hasLogSnapshot then
+        for qID, oldTitle in pairs(prev) do
+            if not activeLog[qID] and not completedQuests[qID] then
+                abandonedMap[qID] = true
+                lastAbandoned = { q = qID, title = oldTitle }
+                if DEFAULT_CHAT_FRAME then
+                    DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[AkameGuide]|r Misión abandonada: |cffffffff" .. oldTitle .. "|r (#" .. qID .. "). Ruta actualizada.")
+                end
+            end
+        end
+    end
+    hasLogSnapshot = true
 end
 
 local function IsStepDone(st)
@@ -230,6 +253,20 @@ local function JumpToNextIncomplete(fromStart)
     local route = GetActiveRoute()
     local start = fromStart and 1 or curStepIdx
     local lvl = UnitLevel("player") or 1
+    -- 1. Priorizar misiones que el jugador ya tiene aceptadas y sin completar dentro de la ruta
+    if fromStart then
+        for i, st in ipairs(route) do
+            local log = st.q and activeLog[st.q]
+            if log and not log.complete and (st.a == "C") then
+                curStepIdx = i
+                return
+            end
+            if log and log.complete and (st.a == "T") then
+                curStepIdx = i
+                return
+            end
+        end
+    end
     for i = start, #route do
         local st = route[i]
         if not IsStepDone(st) and (not fromStart or st.l <= lvl + 2) then
@@ -246,7 +283,7 @@ local function JumpToNextIncomplete(fromStart)
 end
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- 3. Flecha Flotante + Tira Compacta estilo Zygor / Factoruide
+-- 3. Flecha Flotante + Tira Compacta
 -- ─────────────────────────────────────────────────────────────────────────────
 local floatArrow = CreateFrame("Frame", "AkameGuideArrowFrame", UIParent)
 floatArrow:SetSize(280, 128)
@@ -272,7 +309,7 @@ floatDistFS:SetPoint("TOP", floatRing, "BOTTOM", 0, 4)
 floatDistFS:SetWidth(260); floatDistFS:SetJustifyH("CENTER")
 floatDistFS:SetTextColor(1, 0.88, 0.30)
 
--- Tira compacta de paso actual bajo la flecha (Factoruide Minimal Mode)
+-- Tira compacta de paso actual bajo la flecha
 local miniStrip = CreateFrame("Frame", nil, floatArrow)
 miniStrip:SetSize(276, 48)
 miniStrip:SetPoint("TOP", floatDistFS, "BOTTOM", 0, -3)
@@ -300,7 +337,7 @@ miniSub:SetJustifyH("LEFT"); miniSub:SetJustifyV("TOP"); miniSub:SetWordWrap(tru
 miniSub:SetTextColor(0.82, 0.86, 0.94)
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- 4. Panel Completo (/guia, /rutas, /zygor)
+-- 4. Panel Completo (/guia, /rutas, /akameguia)
 -- ─────────────────────────────────────────────────────────────────────────────
 local frame = CreateFrame("Frame", "AkameGuideFrame", UIParent)
 frame:SetSize(460, 446)
@@ -321,7 +358,7 @@ accent:SetPoint("TOPLEFT", 1, -1); accent:SetPoint("TOPRIGHT", -1, -1); accent:S
 
 local headerTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 headerTitle:SetPoint("TOPLEFT", 14, -10); headerTitle:SetTextColor(1, 0.85, 0.30)
-headerTitle:SetText("AKAME GUIDE v2.2 — ZYGOR + FACTORUIDE")
+headerTitle:SetText("AKAME GUIDE v2.3")
 
 local badgeFS = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 badgeFS:SetPoint("TOPLEFT", headerTitle, "BOTTOMLEFT", 0, -2); badgeFS:SetTextColor(0.70, 0.75, 0.85)
@@ -471,7 +508,7 @@ local function UpdateWorldMapPin()
     EnsureWorldMapPin()
     if not mapPin then return end
     local st = GetActiveRoute()[curStepIdx]
-    if not st or not st.x or not st.y or routeMode == "dungeons" then mapPin:Hide(); return end
+    if not st or not st.x or not st.y or routeMode == "dungeons" or not CanAccessTier(st.r) then mapPin:Hide(); return end
     local parent = _G.WorldMapDetailFrame
     local w, h = parent:GetWidth(), parent:GetHeight()
     if not w or w <= 0 or not h or h <= 0 or not IsMapMatchingZone(st.z) then mapPin:Hide(); return end
@@ -583,6 +620,15 @@ floatArrow:SetScript("OnUpdate", function(_, elapsed)
     local st = route[curStepIdx]
     if not st then return end
 
+    if not CanAccessTier(st.r) then
+        local needPro = (routeMode == "dungeons" or routeMode == "alt_pro" or st.r == "pro")
+        floatArrowTex:SetVertexColor(0.55, 0.58, 0.68, 0.7)
+        floatDistFS:SetText(needPro and "|cffffd100Exclusivo Plan Pro|r" or "|cffff5555Requiere Plan Básico / Pro|r")
+        miniTitle:SetText(needPro and "|cffffd100[BLOQUEADO — PRO]|r" or "|cffff5555[BLOQUEADO — BÁSICO / PRO]|r")
+        miniSub:SetText("Mejora tu suscripción en 'Mi Plan'.")
+        return
+    end
+
     local meta = ACTION_META[st.a] or ACTION_META.A
     local wantMap = ZONE_TO_MAPINFO[st.z or ""]
     local px, py = GetPlayerMapPosition("player")
@@ -659,37 +705,71 @@ function _G.AkameGuide_Render()
         end
         local st = route[curStepIdx] or route[1]
         if not st then return end
+        local allowed = CanAccessTier(st.r)
         local meta = ACTION_META[st.a] or ACTION_META.A
-        stepBadge:SetText(string.format("%s[%s]|r  Paso %d / %d  •  Misión #%d  •  Nvl %d+", meta.color, meta.tag, curStepIdx, #route, st.q or 0, st.l or 1))
-        stepTitle:SetText(st.t or "")
-        stepZone:SetText(string.format("%s  (%.1f, %.1f)", st.z or "", st.x or 0, st.y or 0))
-        if CanAccessTier(st.r) then
+        if allowed then
+            local abTag = (st.q and abandonedMap[st.q]) and "  |cffff5555[ABANDONADA]|r" or ""
+            stepBadge:SetText(string.format("%s[%s]|r  Paso %d / %d  •  Misión #%d  •  Nvl %d+%s", meta.color, meta.tag, curStepIdx, #route, st.q or 0, st.l or 1, abTag))
+            stepTitle:SetText(st.t or "")
+            stepZone:SetText(string.format("%s  (%.1f, %.1f)", st.z or "", st.x or 0, st.y or 0))
             local log = activeLog[st.q]
-            if st.a == "C" and log and log.objs and #log.objs > 0 then
-                stepDesc:SetText(table.concat(log.objs, "\n") .. "\n|cff94a3b8" .. (st.n or "") .. "|r")
-            else
-                stepDesc:SetText(st.n or "")
+            local extra = ""
+            if st.q and abandonedMap[st.q] then
+                extra = "|cffffaa00Abandonaste esta misión — Retómala aquí o pulsa Siguiente > para saltarla.|r\n"
+            elseif st.a == "A" and log == nil and lastAbandoned and lastAbandoned.q ~= st.q then
+                extra = "|cffffaa00Nota: Abandonaste '" .. lastAbandoned.title .. "'|r\n"
             end
-        elseif st.r == "pro" then
-            if routeMode == "dungeons" then
-                stepDesc:SetText("|cffffd100Rutas de Mazmorras Exclusivas Plan Pro.|r Activa el Plan Pro (450 AC / 5 PJs) en 'Mi Plan' para ver todas las misiones de mazmorras.")
+            if st.a == "C" and log and log.objs and #log.objs > 0 then
+                stepDesc:SetText(extra .. table.concat(log.objs, "\n") .. "\n|cff94a3b8" .. (st.n or "") .. "|r")
             else
-                stepDesc:SetText("|cffffd100Zona Alternativa Exclusiva Plan Pro.|r Activa el Plan Pro (450 AC / 5 PJs) en 'Mi Plan' para desbloquear todas las rutas alternativas.")
+                -- Mostrar aviso si el jugador tiene una misión activa en el registro que no es este paso
+                local activeCnt = 0
+                local sampleTitle = nil
+                for qID, info in pairs(activeLog) do
+                    if qID ~= st.q and not info.complete then
+                        activeCnt = activeCnt + 1
+                        if not sampleTitle then sampleTitle = info.title end
+                    end
+                end
+                local activeHint = ""
+                if activeCnt > 0 and st.a == "A" then
+                    activeHint = "\n|cff38bdf8Tienes " .. activeCnt .. " misión(es) activa(s) (ej: " .. tostring(sampleTitle) .. "). Usa Auto-Sincronizar PJ o complétala primero.|r"
+                end
+                stepDesc:SetText(extra .. (st.n or "") .. activeHint)
             end
         else
-            stepDesc:SetText("|cffff5555Bloqueado desde Nivel 21.|r Activa el Plan Básico (250 AC / 2 PJs) o Pro (450 AC / 5 PJs) en la pestaña 'Mi Plan'.")
+            local needPro = (routeMode == "dungeons" or routeMode == "alt_pro" or st.r == "pro")
+            stepBadge:SetText(needPro and "|cffffd100[BLOQUEADO — PLAN PRO]|r" or "|cffff5555[BLOQUEADO — PLAN BÁSICO / PRO]|r")
+            stepTitle:SetText(needPro and "Contenido Exclusivo Plan Pro" or "Contenido Exclusivo Plan Básico o Pro")
+            stepZone:SetText("Activa tu suscripción en la pestaña 'Mi Plan'")
+            if routeMode == "dungeons" then
+                stepDesc:SetText("|cffffd100Rutas de Mazmorras Exclusivas Plan Pro.|r Activa el Plan Pro (450 AC / 5 PJs) en 'Mi Plan' para ver todas las misiones de mazmorras.")
+            elseif needPro then
+                stepDesc:SetText("|cffffd100Rutas Completas / Alternativas Exclusivas Plan Pro.|r Activa el Plan Pro (450 AC / 5 PJs) en 'Mi Plan' para desbloquear todas las zonas.")
+            else
+                stepDesc:SetText("|cffff5555Ruta Alternativa o Nvl 21+ bloqueado.|r Activa el Plan Básico (250 AC / 2 PJs) o Pro (450 AC / 5 PJs) en la pestaña 'Mi Plan'.")
+            end
         end
-        UpdateWorldMapPin()
+        if allowed then
+            UpdateWorldMapPin()
+        elseif mapPin then
+            mapPin:Hide()
+        end
 
         for i = 1, 5 do
             local idx = curStepIdx + i
             local ns = route[idx]
             local row = qRows[i]
             if ns then
-                local nm = ACTION_META[ns.a] or ACTION_META.A
-                local doneTag = IsStepDone(ns) and " |cff22c55e(Hecha)|r" or ""
-                row.fs:SetText(string.format("%s[%s]|r %s |cff64748b(%s)|r%s", nm.color, nm.tag:sub(1,1), (ns.t or ""):sub(1, 34), ns.z or "", doneTag))
-                row:SetScript("OnClick", function() curStepIdx = idx; _G.AkameGuide_Render() end)
+                if CanAccessTier(ns.r) then
+                    local nm = ACTION_META[ns.a] or ACTION_META.A
+                    local doneTag = IsStepDone(ns) and " |cff22c55e(Hecha)|r" or ((ns.q and abandonedMap[ns.q]) and " |cffff5555(Aband.)|r" or "")
+                    row.fs:SetText(string.format("%s[%s]|r %s |cff64748b(%s)|r%s", nm.color, nm.tag:sub(1,1), (ns.t or ""):sub(1, 34), ns.z or "", doneTag))
+                    row:SetScript("OnClick", function() curStepIdx = idx; _G.AkameGuide_Render() end)
+                else
+                    row.fs:SetText("|cff64748b[BLOQ] Paso protegido — Mejora tu plan en 'Mi Plan'|r")
+                    row:SetScript("OnClick", function() activeTab = "plan"; _G.AkameGuide_Render() end)
+                end
                 row:Show()
             else
                 row:Hide()
@@ -744,7 +824,7 @@ function _G.AkameGuide_Toggle()
 end
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- 6. Eventos de Auto-Avance y Auto-Quest (estilo Factoruide)
+-- 6. Eventos de Auto-Avance y Auto-Quest
 -- ─────────────────────────────────────────────────────────────────────────────
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("CHAT_MSG_ADDON")
@@ -782,9 +862,23 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2)
         return
     elseif event == "QUEST_LOG_UPDATE" or event == "QUEST_ACCEPTED" or event == "QUEST_QUERY_COMPLETE" or event == "PLAYER_LEVEL_UP" then
         if frame:IsShown() or floatArrow:IsShown() then
+            local prevAb = lastAbandoned
             RefreshQuestState()
-            local st = GetActiveRoute()[curStepIdx]
-            if st and IsStepDone(st) then
+            local route = GetActiveRoute()
+            local st = route[curStepIdx]
+            if lastAbandoned and lastAbandoned ~= prevAb then
+                -- Si el jugador abandonó la misión actual o una del recorrido, volver a su paso [ACEPTAR]
+                local foundIdx = nil
+                for i, rs in ipairs(route) do
+                    if rs.q == lastAbandoned.q and rs.a == "A" then
+                        foundIdx = i
+                        break
+                    end
+                end
+                if foundIdx and st and st.q == lastAbandoned.q then
+                    curStepIdx = foundIdx
+                end
+            elseif st and IsStepDone(st) then
                 JumpToNextIncomplete(false)
             end
             if frame:IsShown() then _G.AkameGuide_Render() end
@@ -823,5 +917,5 @@ end)
 
 SLASH_AKAMEGUIDE1 = "/guia"
 SLASH_AKAMEGUIDE2 = "/rutas"
-SLASH_AKAMEGUIDE3 = "/zygor"
+SLASH_AKAMEGUIDE3 = "/akameguia"
 SlashCmdList["AKAMEGUIDE"] = function() _G.AkameGuide_Toggle() end

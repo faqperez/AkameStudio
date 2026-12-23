@@ -1,18 +1,18 @@
 {
-  "version": "2.0.8",
+  "version": "2.0.9",
   "addons": [
     {
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "category": "Esencial",
       "required": true,
       "recommended": true,
-      "description": "Panel /akame, Pase (/bp), AkameGuide v2.2 (Mapa/Flecha corregidos + Mazmorras Pro) y Mercado P2P AC (/p2p).",
+      "description": "Panel /akame, Pase (/bp), AkameGuide v2.3 (bloqueo Pro/Basico real, abandonos y misiones activas) y Mercado P2P AC (/p2p).",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "e6c0aa63cce5f01452e0efb3252f2901d01c2d0822ca6911ce7022af047e30a4",
-      "size": 81900,
+      "sha256": "c915ca0197be5d2af615b08f841d4cab9f17c52794c76c1000e69f1ce86d2d70",
+      "size": 83061,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
     {
@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Port EllesmereUI 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.2.4",
+      "version": "3.2.5",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
-      "description": "Suite Completa EllesmereUI v3.2.4 para WoW 3.3.5a: Marcos propios, Skins+ Total, Camara/Zoom estilo ElvUI, Minimapa con zoom por rueda, Barras 1-5 (/kb) y Chat Obsidiana.",
+      "description": "Suite Completa AkameUI v3.2.5 para WoW 3.3.5a: /aui, /auiedit, /unlock, /kb, camara/zoom y Skins+ Total.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "0863f0381c5c9f3a24054f7deaf72ab4bcbe9639ae00abfd8820c72d4f06aa0e",
-      "size": 562837,
+      "sha256": "9adca1654622ed279f162de539d7548041f958a0062c6a05459f4bd88a1fabc6",
+      "size": 562726,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
