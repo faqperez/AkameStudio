@@ -670,7 +670,7 @@ floatArrow:SetScript("OnUpdate", function(_, elapsed)
     local px, py = GetPlayerMapPosition("player")
     local mapClosed = (not _G.WorldMapFrame or not _G.WorldMapFrame:IsShown())
     local now = GetTime and GetTime() or 0
-    -- Si el mapa interno quedó en otro continente/zona (ej. Reinos del Este), resincronizar a la zona actual
+    -- Si el mapa interno quedó en otro continente/zona, resincronizar a la zona actual
     if mapClosed and SetMapToCurrentZone and (now - lastMapSyncT) >= 0.4 then
         local needSync = (not px or (px == 0 and py == 0)) or (wantMap and curMap:lower() ~= wantMap:lower())
         if needSync then
@@ -680,7 +680,12 @@ floatArrow:SetScript("OnUpdate", function(_, elapsed)
             px, py = GetPlayerMapPosition("player")
         end
     end
-    local sameZone = (wantMap and curMap ~= "" and curMap:lower() == wantMap:lower()) or (not wantMap and routeMode ~= "dungeons")
+    local rz = (GetRealZoneText and GetRealZoneText()) or ""
+    local zt = (GetZoneText and GetZoneText()) or ""
+    local wantZoneLow = (st.z or ""):lower()
+    local sameZone = (wantMap and curMap ~= "" and curMap:lower() == wantMap:lower())
+        or (curMap == "" and ((rz ~= "" and rz:lower() == wantZoneLow) or (zt ~= "" and zt:lower() == wantZoneLow)))
+        or (not wantMap and routeMode ~= "dungeons")
 
     if sameZone and px and py and (px > 0 or py > 0) then
         local dx = (st.x / 100) - px
@@ -698,7 +703,8 @@ floatArrow:SetScript("OnUpdate", function(_, elapsed)
     else
         RotateTexture(floatArrowTex, 0)
         floatArrowTex:SetVertexColor(0.35, 0.78, 1.0, 1)
-        floatDistFS:SetText("Ir a: " .. (st.z or "") .. string.format(" (%.1f, %.1f)", st.x or 0, st.y or 0))
+        local tag = (curMap ~= "" and curMap) or (rz ~= "" and rz) or "?"
+        floatDistFS:SetText(string.format("Ir a: %s (%.1f, %.1f) [%s]", st.z or "", st.x or 0, st.y or 0, tag))
     end
 
     miniTitle:SetText(string.format("%s[%s]|r %s", meta.color, meta.tag, st.t or ""))
@@ -960,3 +966,19 @@ SLASH_AKAMEGUIDE1 = "/guia"
 SLASH_AKAMEGUIDE2 = "/rutas"
 SLASH_AKAMEGUIDE3 = "/akameguia"
 SlashCmdList["AKAMEGUIDE"] = function() _G.AkameGuide_Toggle() end
+
+SLASH_AKAMEGUIDEDBG1 = "/guiadebug"
+SlashCmdList["AKAMEGUIDEDBG"] = function()
+    local px, py = GetPlayerMapPosition("player")
+    local st = GetActiveRoute()[curStepIdx]
+    local c = GetCurrentMapContinent and GetCurrentMapContinent() or -1
+    local z = GetCurrentMapZone and GetCurrentMapZone() or -1
+    local mi = GetMapInfo and GetMapInfo() or "nil"
+    local rz = GetRealZoneText and GetRealZoneText() or "nil"
+    local zt = GetZoneText and GetZoneText() or "nil"
+    local f = GetPlayerFacing and GetPlayerFacing() or -1
+    DEFAULT_CHAT_FRAME:AddMessage(string.format("|cffffd100[GuideDebug]|r cont=%s zone=%s mapInfo=%s rz=%s zt=%s p=%.3f,%.3f face=%.2f", tostring(c), tostring(z), tostring(mi), tostring(rz), tostring(zt), px or 0, py or 0, f or -1))
+    if st then
+        DEFAULT_CHAT_FRAME:AddMessage(string.format("|cffffd100[GuideDebug]|r step=#%d %s (%.1f,%.1f) want=%s", st.q or 0, tostring(st.z), st.x or 0, st.y or 0, tostring(ZONE_TO_MAPINFO[st.z or ""])))
+    end
+end

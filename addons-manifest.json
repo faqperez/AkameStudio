@@ -1,18 +1,18 @@
 {
-  "version": "2.0.11",
+  "version": "2.0.12",
   "addons": [
     {
       "id": "AkameCore",
       "name": "AkameCore (Rasgos y Lealtad)",
       "folder": "AkameCore",
-      "version": "1.8.0",
+      "version": "1.8.1",
       "category": "Esencial",
       "required": true,
       "recommended": true,
       "description": "Panel /akame, Pase (/bp), AkameGuide v2.4 (GPS corregido + 103 misiones de clase y custom) y Mercado P2P (/p2p).",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip",
-      "sha256": "ab23f5b0596fa4d44a737f08a067a8ad96b72bee5eb4cc800fc1f25dcdef1d7f",
-      "size": 91399,
+      "sha256": "56626c4d1f192b771e161701c9b70b0f1721c53b121ddec2bcae5a5f7e0fc253",
+      "size": 91711,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameCore.zip"
     },
     {
