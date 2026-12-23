@@ -647,6 +647,43 @@ slotsListFS:SetJustifyH("LEFT"); slotsListFS:SetJustifyV("TOP"); slotsListFS:Set
 -- ─────────────────────────────────────────────────────────────────────────────
 local arrowT = 0
 local lastMapSyncT = 0
+local lastFailWant = ""
+local lastFailT = 0
+local MAPINFO_TO_CZ = {} -- [lower mapInfo] = { cont, zone }
+
+local function FindMapCZ(wantMap)
+    if not wantMap or not SetMapZoom or not GetMapInfo or not GetMapZones then return nil end
+    local key = wantMap:lower()
+    if MAPINFO_TO_CZ[key] ~= nil then
+        return MAPINFO_TO_CZ[key] or nil
+    end
+    local oldC = GetCurrentMapContinent and GetCurrentMapContinent() or 0
+    local oldZ = GetCurrentMapZone and GetCurrentMapZone() or 0
+    local found = false
+    for c = 1, 4 do
+        local zones = { GetMapZones(c) }
+        for z = 1, #zones do
+            SetMapZoom(c, z)
+            local mi = GetMapInfo()
+            if mi and mi ~= "" then
+                local mk = mi:lower()
+                MAPINFO_TO_CZ[mk] = { c, z }
+                if mk == key then
+                    found = { c, z }
+                    break
+                end
+            end
+        end
+        if found then break end
+    end
+    if not found then
+        MAPINFO_TO_CZ[key] = false
+        if oldC and oldC > 0 then SetMapZoom(oldC, oldZ or 0) end
+        return nil
+    end
+    return found
+end
+
 floatArrow:SetScript("OnUpdate", function(_, elapsed)
     arrowT = arrowT + (elapsed or 0)
     if arrowT < 0.05 then return end
@@ -670,14 +707,32 @@ floatArrow:SetScript("OnUpdate", function(_, elapsed)
     local px, py = GetPlayerMapPosition("player")
     local mapClosed = (not _G.WorldMapFrame or not _G.WorldMapFrame:IsShown())
     local now = GetTime and GetTime() or 0
-    -- Si el mapa interno quedó en otro continente/zona, resincronizar a la zona actual
-    if mapClosed and SetMapToCurrentZone and (now - lastMapSyncT) >= 0.4 then
-        local needSync = (not px or (px == 0 and py == 0)) or (wantMap and curMap:lower() ~= wantMap:lower())
-        if needSync then
+
+    -- Si el cliente está en un submapa (ej. DeathknellStart) u otro mapa, saltar directo al mapa padre wantMap
+    if mapClosed and wantMap and curMap:lower() ~= wantMap:lower() and (now - lastMapSyncT) >= 0.5 then
+        local wantKey = wantMap:lower()
+        if lastFailWant ~= wantKey or (now - lastFailT) >= 3.0 then
             lastMapSyncT = now
-            SetMapToCurrentZone()
-            curMap = (GetMapInfo and GetMapInfo()) or ""
-            px, py = GetPlayerMapPosition("player")
+            local cz = FindMapCZ(wantMap)
+            if cz then
+                SetMapZoom(cz[1], cz[2])
+                px, py = GetPlayerMapPosition("player")
+                curMap = (GetMapInfo and GetMapInfo()) or ""
+                if not px or not py or (px == 0 and py == 0) then
+                    -- El jugador realmente no está en esa zona: volver a su zona actual
+                    lastFailWant = wantKey
+                    lastFailT = now
+                    if SetMapToCurrentZone then SetMapToCurrentZone() end
+                    curMap = (GetMapInfo and GetMapInfo()) or ""
+                    px, py = GetPlayerMapPosition("player")
+                else
+                    lastFailWant = ""
+                end
+            elseif SetMapToCurrentZone then
+                SetMapToCurrentZone()
+                curMap = (GetMapInfo and GetMapInfo()) or ""
+                px, py = GetPlayerMapPosition("player")
+            end
         end
     end
     local rz = (GetRealZoneText and GetRealZoneText()) or ""
