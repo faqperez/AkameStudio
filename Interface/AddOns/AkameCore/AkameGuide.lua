@@ -65,7 +65,53 @@ local function RaceMatches(filterStr, playerRace)
     return false
 end
 
-local routeMode = "main" -- "main" | "alt_basic" | "alt_pro"
+local ZONE_TO_MAPINFO = {
+    ["Mulgore"] = "Mulgore",
+    ["Durotar"] = "Durotar",
+    ["Claros de Tirisfal"] = "Tirisfal",
+    ["Bosque Canción Eterna"] = "EversongWoods",
+    ["Los Baldíos"] = "Barrens",
+    ["Laderas de Trabalomas"] = "Hilsbrad",
+    ["Vega de Tuercespina"] = "Stranglethorn",
+    ["Tanaris"] = "Tanaris",
+    ["Cráter de Un'Goro"] = "UngoroCrater",
+    ["Península Fuego Infernal"] = "Hellfire",
+    ["Nagrand"] = "Nagrand",
+    ["Tundra Boreal"] = "BoreanTundra",
+    ["Cuenca de Sholazar"] = "SholazarBasin",
+    ["Corona de Hielo"] = "IcecrownGlacier",
+    ["Tierras Fantasma"] = "Ghostlands",
+    ["Fiordo Aquilonal"] = "HowlingFjord",
+    ["Bosque de Argénteos"] = "Silverpine",
+    ["Tierras Altas de Arathi"] = "Arathi",
+    ["Feralas"] = "Feralas",
+    ["Tierras Peste del Oeste"] = "WesternPlaguelands",
+    ["Marisma de Zangar"] = "Zangarmarsh",
+    ["Cementerio de Dragones"] = "Dragonblight",
+    ["Zul'Drak"] = "ZulDrak",
+    ["Bosque de Elwynn"] = "Elwynn",
+    ["Dun Morogh"] = "DunMorogh",
+    ["Teldrassil"] = "Teldrassil",
+    ["Isla Bruma Azur"] = "AzuremystIsle",
+    ["Páramos de Poniente"] = "Westfall",
+    ["Bosque del Ocaso"] = "Duskwood",
+    ["Loch Modan"] = "LochModan",
+    ["Montañas Crestagrana"] = "Redridge",
+}
+
+local function IsMapMatchingZone(zoneName)
+    if not zoneName then return false end
+    local want = ZONE_TO_MAPINFO[zoneName]
+    local curMap = (GetMapInfo and GetMapInfo()) or ""
+    if want and curMap ~= "" then
+        return curMap:lower() == want:lower()
+    end
+    local curZone = (GetZoneText and GetZoneText()) or (GetRealZoneText and GetRealZoneText()) or ""
+    if curZone == "" then return false end
+    return curZone:lower():find(zoneName:sub(1, 6):lower(), 1, true) ~= nil
+end
+
+local routeMode = "main" -- "main" | "alt_basic" | "alt_pro" | "dungeons"
 local cachedRoute = nil
 local cachedMode = nil
 local function GetActiveRoute()
@@ -73,6 +119,7 @@ local function GetActiveRoute()
     local isA = (UnitFactionGroup("player") == "Alliance")
     local raw = isA and (_G.AKAME_GUIDE_ALLIANCE or {}) or (_G.AKAME_GUIDE_HORDE or {})
     local alt = isA and (_G.AKAME_GUIDE_ALLIANCE_ALT or {}) or (_G.AKAME_GUIDE_HORDE_ALT or {})
+    local dng = _G.AKAME_GUIDE_DUNGEONS or {}
     local _, pRace = UnitRace("player")
     local _, pClass = UnitClass("player")
     local out = {}
@@ -85,6 +132,13 @@ local function GetActiveRoute()
     elseif routeMode == "alt_basic" then
         for _, st in ipairs(alt) do
             if st.r == "basic" then table.insert(out, st) end
+        end
+    elseif routeMode == "dungeons" then
+        local myTag = isA and "A" or "H"
+        for _, st in ipairs(dng) do
+            if not st.d or st.d == "B" or st.d == myTag then
+                table.insert(out, st)
+            end
         end
     else
         for _, st in ipairs(alt) do
@@ -99,6 +153,9 @@ end
 
 local function CanAccessTier(req)
     local lvl = UnitLevel("player") or 1
+    if routeMode == "dungeons" then
+        return (gState.plan == "pro") and gState.assigned
+    end
     if req == "free" or lvl <= 20 then return true end
     if req == "basic" then return (gState.plan == "basic" or gState.plan == "pro") and gState.assigned end
     if req == "pro" then return (gState.plan == "pro") and gState.assigned end
@@ -264,7 +321,7 @@ accent:SetPoint("TOPLEFT", 1, -1); accent:SetPoint("TOPRIGHT", -1, -1); accent:S
 
 local headerTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 headerTitle:SetPoint("TOPLEFT", 14, -10); headerTitle:SetTextColor(1, 0.85, 0.30)
-headerTitle:SetText("AKAME GUIDE v2.1 — ZYGOR + FACTORUIDE")
+headerTitle:SetText("AKAME GUIDE v2.2 — ZYGOR + FACTORUIDE")
 
 local badgeFS = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 badgeFS:SetPoint("TOPLEFT", headerTitle, "BOTTOMLEFT", 0, -2); badgeFS:SetTextColor(0.70, 0.75, 0.85)
@@ -355,9 +412,10 @@ local function SetRouteMode(m)
     if _G.AkameGuide_Render then _G.AkameGuide_Render() end
 end
 for idx, md in ipairs({
-    { k = "main",      lbl = "Principal",       x = 52,  w = 78 },
-    { k = "alt_basic", lbl = "Alt. Básico",     x = 134, w = 88 },
-    { k = "alt_pro",   lbl = "Todas (Pro)",     x = 226, w = 96 },
+    { k = "main",      lbl = "Principal",       x = 50,  w = 72 },
+    { k = "alt_basic", lbl = "Alt. Básico",     x = 126, w = 84 },
+    { k = "alt_pro",   lbl = "Todas (Pro)",     x = 214, w = 86 },
+    { k = "dungeons",  lbl = "Mazmorras (Pro)", x = 304, w = 114 },
 }) do
     local mb = CreateFrame("Button", nil, routeView)
     mb:SetSize(md.w, 18); mb:SetPoint("TOPLEFT", md.x, -135)
@@ -403,18 +461,22 @@ local function EnsureWorldMapPin()
     mapPin = p
 end
 
+local wasOpenBeforeMap = false
+local lastFrameHideTime = 0
+frame:HookScript("OnHide", function()
+    lastFrameHideTime = GetTime and GetTime() or 0
+end)
 local function UpdateWorldMapPin()
     if not _G.WorldMapFrame or not _G.WorldMapFrame:IsShown() then return end
     EnsureWorldMapPin()
     if not mapPin then return end
     local st = GetActiveRoute()[curStepIdx]
-    if not st or not st.x or not st.y then mapPin:Hide(); return end
-    local curZone = (GetRealZoneText and GetRealZoneText()) or ""
-    -- Mostrar si estamos viendo el mapa de esa zona (heurística por coincidencia parcial)
-    local zOk = (curZone == "" or not st.z or curZone:lower():find(st.z:sub(1, 6):lower(), 1, true))
+    if not st or not st.x or not st.y or routeMode == "dungeons" then mapPin:Hide(); return end
     local parent = _G.WorldMapDetailFrame
     local w, h = parent:GetWidth(), parent:GetHeight()
-    if not w or w <= 0 or not h or h <= 0 or not zOk then mapPin:Hide(); return end
+    if not w or w <= 0 or not h or h <= 0 or not IsMapMatchingZone(st.z) then mapPin:Hide(); return end
+    mapPin:SetSize(30, 30)
+    mapPin:SetFrameLevel(parent:GetFrameLevel() + 25)
     local px = (st.x / 100.0) * w
     local py = -(st.y / 100.0) * h
     mapPin:ClearAllPoints()
@@ -429,7 +491,17 @@ local function UpdateWorldMapPin()
     mapPin:Show()
 end
 if _G.WorldMapFrame then
-    _G.WorldMapFrame:HookScript("OnShow", UpdateWorldMapPin)
+    _G.WorldMapFrame:HookScript("OnShow", function()
+        local now = GetTime and GetTime() or 0
+        wasOpenBeforeMap = frame:IsShown() or ((now - lastFrameHideTime) < 0.25)
+        UpdateWorldMapPin()
+    end)
+    _G.WorldMapFrame:HookScript("OnHide", function()
+        if wasOpenBeforeMap then
+            wasOpenBeforeMap = false
+            frame:Show()
+        end
+    end)
 end
 
 local qRows = {}
@@ -512,36 +584,48 @@ floatArrow:SetScript("OnUpdate", function(_, elapsed)
     if not st then return end
 
     local meta = ACTION_META[st.a] or ACTION_META.A
-    local curZone = (GetRealZoneText and GetRealZoneText()) or ""
-    local sameZone = (curZone ~= "" and st.z and curZone:lower():find(st.z:sub(1, 7):lower(), 1, true))
+    local wantMap = ZONE_TO_MAPINFO[st.z or ""]
     local px, py = GetPlayerMapPosition("player")
+    if (not px or (px == 0 and py == 0)) and (not _G.WorldMapFrame or not _G.WorldMapFrame:IsShown()) and SetMapToCurrentZone then
+        SetMapToCurrentZone()
+        px, py = GetPlayerMapPosition("player")
+    end
+    local curMap = (GetMapInfo and GetMapInfo()) or ""
+    local sameZone = (wantMap and curMap ~= "" and curMap:lower() == wantMap:lower()) or (not wantMap and routeMode ~= "dungeons")
 
-    if not sameZone and curZone ~= "" then
-        floatArrowTex:SetVertexColor(0.35, 0.78, 1.0, 1)
-        floatDistFS:SetText("Ir a: " .. (st.z or "") .. string.format(" (%.1f, %.1f)", st.x, st.y))
-    elseif not px or not py or (px == 0 and py == 0) then
-        floatDistFS:SetText("Abre el mapa")
-    else
+    if px and py and (px > 0 or py > 0) then
         local dx = (st.x / 100) - px
         local dy = py - (st.y / 100)
         local pct = math.floor(math.sqrt(dx * dx + dy * dy) * 100 + 0.5)
         local rel = math.atan2(-dx, dy) - (GetPlayerFacing and GetPlayerFacing() or 0)
         RotateTexture(floatArrowTex, rel)
-        if pct <= 3 then
-            floatArrowTex:SetVertexColor(0.20, 1.0, 0.45, 1)
-            floatDistFS:SetText("¡Aquí mismo! (" .. pct .. "%)")
+        if sameZone then
+            if pct <= 3 then
+                floatArrowTex:SetVertexColor(0.20, 1.0, 0.45, 1)
+                floatDistFS:SetText("¡Aquí mismo! (" .. pct .. "%)")
+            else
+                floatArrowTex:SetVertexColor(1, 0.84, 0.14, 1)
+                floatDistFS:SetText(string.format("%s · %.1f, %.1f · %d%%", st.z, st.x, st.y, pct))
+            end
         else
-            floatArrowTex:SetVertexColor(1, 0.84, 0.14, 1)
-            floatDistFS:SetText(string.format("%s · %.1f, %.1f · %d%%", st.z, st.x, st.y, pct))
+            floatArrowTex:SetVertexColor(0.35, 0.78, 1.0, 1)
+            floatDistFS:SetText("Ir a: " .. (st.z or "") .. string.format(" (%.1f, %.1f)", st.x, st.y))
         end
+    else
+        floatArrowTex:SetVertexColor(0.35, 0.78, 1.0, 1)
+        floatDistFS:SetText("Ir a: " .. (st.z or ""))
     end
 
     miniTitle:SetText(string.format("%s[%s]|r %s", meta.color, meta.tag, st.t or ""))
-    local log = activeLog[st.q]
-    if st.a == "C" and log and log.objs and #log.objs > 0 then
-        miniSub:SetText(log.objs[1])
+    if not CanAccessTier(st.r) then
+        miniSub:SetText((routeMode == "dungeons" or st.r == "pro") and "|cffffd100Requiere Plan Pro|r" or "|cffff5555Requiere Plan Básico o Pro|r")
     else
-        miniSub:SetText((st.n or ""):sub(1, 70))
+        local log = activeLog[st.q]
+        if st.a == "C" and log and log.objs and #log.objs > 0 then
+            miniSub:SetText(log.objs[1])
+        else
+            miniSub:SetText((st.n or ""):sub(1, 70))
+        end
     end
 end)
 
@@ -587,7 +671,11 @@ function _G.AkameGuide_Render()
                 stepDesc:SetText(st.n or "")
             end
         elseif st.r == "pro" then
-            stepDesc:SetText("|cffffd100Zona Alternativa Exclusiva Plan Pro.|r Activa el Plan Pro (450 AC / 5 PJs) en 'Mi Plan' para desbloquear todas las rutas alternativas.")
+            if routeMode == "dungeons" then
+                stepDesc:SetText("|cffffd100Rutas de Mazmorras Exclusivas Plan Pro.|r Activa el Plan Pro (450 AC / 5 PJs) en 'Mi Plan' para ver todas las misiones de mazmorras.")
+            else
+                stepDesc:SetText("|cffffd100Zona Alternativa Exclusiva Plan Pro.|r Activa el Plan Pro (450 AC / 5 PJs) en 'Mi Plan' para desbloquear todas las rutas alternativas.")
+            end
         else
             stepDesc:SetText("|cffff5555Bloqueado desde Nivel 21.|r Activa el Plan Básico (250 AC / 2 PJs) o Pro (450 AC / 5 PJs) en la pestaña 'Mi Plan'.")
         end

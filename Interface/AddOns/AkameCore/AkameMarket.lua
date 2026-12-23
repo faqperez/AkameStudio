@@ -149,8 +149,9 @@ for i = 1, 24 do
     bagBtns[i] = b
 end
 
-local selLabel = sellView:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-selLabel:SetPoint("TOPLEFT", 390, -48); selLabel:SetWidth(300); selLabel:SetJustifyH("LEFT")
+local selLabel = sellView:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+selLabel:SetPoint("TOPLEFT", 390, -44); selLabel:SetWidth(298); selLabel:SetHeight(32)
+selLabel:SetJustifyH("LEFT"); selLabel:SetJustifyV("TOP"); selLabel:SetWordWrap(true)
 selLabel:SetText("Ítem seleccionado: (ninguno)")
 
 local qtyLbl = sellView:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); qtyLbl:SetPoint("TOPLEFT", 390, -86); qtyLbl:SetText("Cantidad:")
@@ -196,17 +197,24 @@ local function RefreshBagGrid()
                 idx = idx + 1
                 if idx > #bagBtns then return end
                 local b = bagBtns[idx]
-                local entry = tonumber(link:match("item:(%d+)"))
+                local curBag, curSlot, curLink, curCnt = bag, slot, link, cnt or 1
+                local entry = tonumber(curLink:match("item:(%d+)"))
                 b.tex:SetTexture(tex)
-                b.cnt:SetText((cnt and cnt > 1) and tostring(cnt) or "")
+                b.cnt:SetText((curCnt > 1) and tostring(curCnt) or "")
                 b:SetScript("OnClick", function()
-                    selBag, selSlot, selQty, selName, selEntry = bag, slot, cnt or 1, link, entry
-                    selLabel:SetText("Ítem: " .. link)
-                    qtyBox:SetText(tostring(cnt or 1))
+                    selBag, selSlot, selQty, selName, selEntry = curBag, curSlot, curCnt, curLink, entry
+                    selLabel:SetText("Ítem: " .. curLink)
+                    qtyBox:SetText(tostring(curCnt))
                 end)
                 b:SetScript("OnEnter", function(self)
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    GameTooltip:SetBagItem(bag, slot)
+                    GameTooltip:SetFrameStrata("TOOLTIP")
+                    if curLink then
+                        local ok = pcall(GameTooltip.SetHyperlink, GameTooltip, curLink)
+                        if not ok then GameTooltip:SetBagItem(curBag, curSlot) end
+                    else
+                        GameTooltip:SetBagItem(curBag, curSlot)
+                    end
                     GameTooltip:Show()
                 end)
                 b:SetScript("OnLeave", function() GameTooltip:Hide() end)

@@ -1,5 +1,5 @@
 {
-  "version": "2.1.7",
+  "version": "2.1.8",
   "files": [
     {
       "path": "Data/patch-4.MPQ",
@@ -58,14 +58,14 @@
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.lua",
-      "sha256": "1be57005e772ffd04d85a01e6137753adf2772b45f0a58e87c41881d030bc85b",
+      "sha256": "bb8ab63a7b2e30d00361821e060e40ff78af3fa5091ac66deff794155484bb91",
       "size": 20205
     },
     {
       "path": "Interface/AddOns/AkameCore/AkameCore.toc",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameCore.toc",
-      "sha256": "83fcdf5209a25d102df9b140b5f59009a1710d80173e3a6d50b4900852807864",
-      "size": 407
+      "sha256": "9faf3dc5322cbcad0cf9f377b7edf8f5d3d9a9058be78887a03198a8ff78441d",
+      "size": 436
     },
     {
       "path": "Interface/AddOns/AkameStore/AkameStore.lua",
@@ -106,14 +106,14 @@
     {
       "path": "Interface/AddOns/AkameCore/AkameGuide.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameGuide.lua",
-      "sha256": "37a663450330b878f3dbaf542a04d3f9b319f36efb2c9b63639761006f9621d9",
-      "size": 41317
+      "sha256": "ef85723f46a1ba8782724c5d92306994e7bb731750a96328b9aabfb9b085011a",
+      "size": 44772
     },
     {
       "path": "Interface/AddOns/AkameCore/AkameMarket.lua",
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameMarket.lua",
-      "sha256": "454bdc77597bf3bd4813245606f73a68227d712cc3064e1560e3bece01ea1220",
-      "size": 17130
+      "sha256": "abeaefde74763bac8d5fec33902c6416811fbaf84b64a312da8f1e551cab4271",
+      "size": 17632
     },
     {
       "path": "Interface/AddOns/AkameCore/AkameGuide_Data_Horde.lua",
@@ -126,6 +126,12 @@
       "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameGuide_Data_Alliance.lua",
       "sha256": "4278a07cf32b1dfe5878f7d5a91558da30738f1aa5cf850c4368de8fa05f8a90",
       "size": 129687
+    },
+    {
+      "path": "Interface/AddOns/AkameCore/AkameGuide_Data_Dungeons.lua",
+      "url": "https://raw.githubusercontent.com/faqperez/AkameStudio/wow-patches/Interface/AddOns/AkameCore/AkameGuide_Data_Dungeons.lua",
+      "sha256": "3c1860c411a8c5d156dc59ee67522f12750899f0ecb03861e5b0e282a2482233",
+      "size": 11265
     }
   ]
 }
