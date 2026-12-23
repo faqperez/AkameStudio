@@ -1,16 +1,18 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- AkameGuide.lua — Asistente de Rutas, Skills y Profesiones estilo Zygor
---   * Prueba gratuita: Niveles 1–20 para todos los personajes
---   * Plan Básico (250 AC / 30d / 2 PJs): Rutas 1–80 adaptativas + Skills/Builds
---   * Plan Pro    (450 AC / 30d / 5 PJs): + Profesiones 1–450 y farmeo
---   * Flecha direccional rotativa, detección de XP de descanso / Warmode / .modo
+-- AkameGuide v2.0 — Asistente Paso a Paso estilo Zygor + Factoruide
+--   * Rutas 100% reales generadas desde akame_world_335 + WorldMapArea.dbc
+--   * 508 pasos Horda + 500 pasos Alianza (8 zonas iniciales por raza + Nvl 12–80)
+--   * Auto-avance en vivo (Quest Log + Quests Completadas), flecha flotante +
+--     tira compacta con [ACEPTAR] / [OBJETIVO] / [ENTREGAR] y progreso X/Y
+--   * Auto-aceptar / Auto-entregar inteligente (desactiva manteniendo Shift)
+--   * Prueba Gratis: 1–20 completo | Básico: 250 AC (2 PJs) | Pro: 450 AC (5 PJs)
 --   Comandos: /guia | /rutas | /zygor
 -- ─────────────────────────────────────────────────────────────────────────────
 
 local PREFIX = "AKAME_API"
 
 local gState = {
-    plan = "free",       -- "free" | "basic" | "pro"
+    plan = "free",
     maxSlots = 0,
     daysLeft = 0,
     usedSlots = 0,
@@ -26,92 +28,17 @@ local function SendApi(cmd)
     SendChatMessage("#akameapi " .. cmd:gsub("|", "~"), "SAY")
 end
 
--- ─────────────────────────────────────────────────────────────────────────────
--- 1. Rutas Curadas (Alianza / Horda 1–80) + Clases Custom + Profesiones 1–450
--- ─────────────────────────────────────────────────────────────────────────────
-local HORDE_ROUTE = {
-    { minL = 1,  maxL = 6,  zone = "Zona Inicial (Tirisfal / Durotar / Mulgore / Eversong)", x = 31.2, y = 66.0, req = "free",
-      title = "Arranque rápido Nvl 1–6",
-      desc = "Toma todas las misiones del campamento inicial. Si eres No-Muerto Paladín, habla con Aramis Hammerhand en Camposanto para tu cadena de clase." },
-    { minL = 6,  maxL = 12, zone = "Rémol / Cerrotajo / Poblado Pezuña de Sangre", x = 60.5, y = 51.8, req = "free",
-      title = "Consolidación Nvl 6–12",
-      desc = "Fija tu Piedra de Hogar en la posada y limpia las misiones en círculo. A nivel 10 visita a tu instructor y elige tu rama de talentos." },
-    { minL = 12, maxL = 20, zone = "Los Baldíos (El Cruce) / Bosque Argénteo", x = 51.5, y = 30.3, req = "free",
-      title = "Cadenas de Alto Rendimiento Nvl 12–20",
-      desc = "Agrupa las misiones de caza y correos. Usa el Buscador de Mazmorras (Sima Ígnea / Cuevas de los Lamentos) para subir rápido." },
-    { minL = 20, maxL = 30, zone = "Laderas de Trabalomas / Vallefresno", x = 61.5, y = 19.2, req = "basic",
-      title = "Ruta Rápida Nvl 20–30 + Montura 60%",
-      desc = "Aprende Equitación (60%) en nivel 20. Prioriza misiones de grupo y mazmorras de Monasterio Escarlata / Castillo Colmillo Oscuro." },
-    { minL = 30, maxL = 40, zone = "Tuercespina Norte / Tierras Altas de Arathi", x = 32.0, y = 28.5, req = "basic",
-      title = "Ruta Rápida Nvl 30–40 (Campamento Grom'gol)",
-      desc = "Encadena todas las misiones de caza de Nesingwary en paralelo. En nivel 40 compra tu montura rápida (100%)." },
-    { minL = 40, maxL = 50, zone = "Tanaris (Gadgetzan) / Feralas", x = 51.5, y = 26.8, req = "basic",
-      title = "Ruta Rápida Nvl 40–50 + Zul'Farrak",
-      desc = "Reúne las misiones de Zul'Farrak en Gadgetzan antes de entrar (1 sola pasada otorga casi 2 niveles completos)." },
-    { minL = 50, maxL = 58, zone = "Cráter de Un'Goro / Tierras de la Peste", x = 45.2, y = 5.8, req = "basic",
-      title = "Sprint hacia Terrallende Nvl 50–58",
-      desc = "Un'Goro tiene la mejor densidad de misiones de Azeroth clásico. Al llegar a 58 cruza directo el Portal Oscuro." },
-    { minL = 58, maxL = 64, zone = "Península del Fuego Infernal / Marisma de Zangar", x = 55.4, y = 37.5, req = "basic",
-      title = "Terrallende I (Thrallmar) Nvl 58–64",
-      desc = "Las recompensas verdes de Fuego Infernal superan casi todo el equipo clásico. Suma XP con Murallas y Horno de Sangre." },
-    { minL = 64, maxL = 68, zone = "Nagrand (Garadar)", x = 55.7, y = 37.2, req = "basic",
-      title = "Terrallende II (Círculo de Sangre) Nvl 64–68",
-      desc = "Completa la arena Círculo de Sangre (Nvl 65) y las misiones de caza en Nagrand. A nivel 68 salta a Rasganorte." },
-    { minL = 68, maxL = 74, zone = "Tundra Boreal (Bastión Grito de Guerra) / Cementerio de Dragones", x = 41.5, y = 53.5, req = "basic",
-      title = "Rasganorte I Nvl 68–74",
-      desc = "Aprende Vuelo en Clima Frío apenas llegues a 77. Encadena El Nexo y Fortaleza de Utgarde con misiones diarias de Pase." },
-    { minL = 74, maxL = 80, zone = "Cuenca de Sholazar / Corona de Hielo", x = 27.1, y = 59.0, req = "basic",
-      title = "Recta Final Nvl 74–80",
-      desc = "Sholazar (76–78) y Corona de Hielo (78–80) te llevan al 80 en tiempo récord. Activa .warmode si buscas +15% XP extra." },
-}
-
-local ALLIANCE_ROUTE = {
-    { minL = 1,  maxL = 6,  zone = "Zona Inicial (Elwynn / Dun Morogh / Teldrassil / Isla Bruma Azur)", x = 48.2, y = 42.0, req = "free",
-      title = "Arranque rápido Nvl 1–6",
-      desc = "Limpia todo el primer campamento. Si eres Humano Cazador, domestica tu mascota al nivel 10 para duplicar tu velocidad de leveo." },
-    { minL = 6,  maxL = 12, zone = "Villadorada / Kharanos / Dolanaar", x = 43.2, y = 65.8, req = "free",
-      title = "Consolidación Nvl 6–12",
-      desc = "Fija tu Piedra de Hogar y haz las misiones en círculo. En nivel 10 visita a tu instructor y asigna tus primeros talentos." },
-    { minL = 12, maxL = 20, zone = "Páramos de Poniente / Loch Modan / Costa Oscura", x = 56.5, y = 47.4, req = "free",
-      title = "Cadenas de Alto Rendimiento Nvl 12–20",
-      desc = "Cierra las cadenas de Minas de la Muerte (Páramos) y aprovecha los jefes de mazmorra para sumar XP del Pase de Batalla." },
-    { minL = 20, maxL = 30, zone = "Montañas Crestagrana / Bosque del Ocaso", x = 73.9, y = 46.5, req = "basic",
-      title = "Ruta Rápida Nvl 20–30 + Montura 60%",
-      desc = "Compra Equitación (60%) en nivel 20. Bosque del Ocaso ofrece misiones rápidas agrupadas en Villa Oscura." },
-    { minL = 30, maxL = 40, zone = "Tuercespina Norte / Costasur", x = 35.6, y = 10.6, req = "basic",
-      title = "Ruta Rápida Nvl 30–40 (Nesingwary)",
-      desc = "Lleva todas las misiones de caza juntas y combina con Monasterio Escarlata. En nivel 40 compra tu montura rápida (100%)." },
-    { minL = 40, maxL = 50, zone = "Tanaris (Gadgetzan) / Feralas", x = 51.5, y = 26.8, req = "basic",
-      title = "Ruta Rápida Nvl 40–50 + Zul'Farrak",
-      desc = "Junta todas las misiones de Zul'Farrak en Gadgetzan antes de entrar (1 pasada equivale a casi 2 niveles)." },
-    { minL = 50, maxL = 58, zone = "Cráter de Un'Goro / Tierras de la Peste", x = 45.2, y = 5.8, req = "basic",
-      title = "Sprint hacia Terrallende Nvl 50–58",
-      desc = "Un'Goro es la zona más eficiente pre-TBC. Al llegar a 58 cruza el Portal Oscuro sin demorar." },
-    { minL = 58, maxL = 64, zone = "Península del Fuego Infernal (Bastión del Honor)", x = 54.0, y = 63.0, req = "basic",
-      title = "Terrallende I Nvl 58–64",
-      desc = "Reemplaza rápido tu equipo con las recompensas verdes de Bastión del Honor y anota en Murallas/Horno de Sangre." },
-    { minL = 64, maxL = 68, zone = "Nagrand (Telaar)", x = 54.2, y = 75.0, req = "basic",
-      title = "Terrallende II (Círculo de Sangre) Nvl 64–68",
-      desc = "Haz Círculo de Sangre (Nvl 65) y misiones de caza de Nagrand. Al llegar a 68 salta directo a Rasganorte." },
-    { minL = 68, maxL = 74, zone = "Tundra Boreal (Fortaleza Denuedo) / Fiordo Aquilonal", x = 58.2, y = 67.5, req = "basic",
-      title = "Rasganorte I Nvl 68–74",
-      desc = "Combina misiones de Tundra Boreal con El Nexo y Fortaleza de Utgarde. En nivel 77 compra Vuelo en Clima Frío." },
-    { minL = 74, maxL = 80, zone = "Cuenca de Sholazar / Corona de Hielo", x = 27.1, y = 59.0, req = "basic",
-      title = "Recta Final Nvl 74–80",
-      desc = "Sholazar (76–78) y Corona de Hielo (78–80) completan el camino al 80. Usa .warmode si quieres +15% XP extra." },
-}
-
 local CLASS_TIPS = {
-    PALADIN     = "Rama óptima: Reprensión (o Protección para pulls masivos en Nvl 40+). Prioriza Sentencia, Golpe de Cruzado y Sello de Rectitud/Mando. No-Muerto: completa 'Fe Inquebrantable'.",
+    PALADIN     = "Rama óptima: Reprensión (o Protección para pulls masivos en Nvl 40+). Prioriza Sentencia, Golpe de Cruzado y Sello de Rectitud/Mando. No-Muerto: completa 'Redescubrir la Luz' con Aramis Hammerhand.",
     WARRIOR     = "Rama óptima: Armas (2M) o Protección (Venganza en mazmorras). Compra Ira Sangrienta, Abrumar, Rajar y Carga en rango máximo apenas subas.",
-    HUNTER      = "Rama óptima: Bestias (tu mascota tanquea sin parar). Mantén Alimentar mascota, Marca del Cazador, Disparo Arcano y Disparo Firme. Humano Cazador: aprovecha Diplomacia (+10% rep).",
+    HUNTER      = "Rama óptima: Bestias (tu mascota tanquea sin parar). Mantén Alimentar mascota, Marca del Cazador, Disparo Arcano y Disparo Firme. Humano: aprovecha Diplomacia (+10% rep).",
     MAGE        = "Rama óptima: Escarcha (control y AoE seguro). Prioriza Nova de Escarcha, Ventisca, Armadura de Hielo y Comida/Agua conjurada.",
     WARLOCK     = "Rama óptima: Aflicción (drenaje constante sin descansar). Mantén Abisario/Súcubo, Corrupción, Maldición de Agonía y Transfusión de vida.",
-    PRIEST      = "Rama óptima: Sombras (con Forma de Sombras en Nvl 40). Prioriza Palabra de las Sombras: Dolor, Tortura Mental y compra siempre la mejor varita.",
+    PRIEST      = "Rama óptima: Sombras (Forma de Sombras en Nvl 40). Prioriza Palabra de las Sombras: Dolor, Tortura Mental y mejora siempre tu varita.",
     ROGUE       = "Rama óptima: Combate (Espadas/Mazas). Mantén Hacer picadillo activo, Eviscerar y Veneno mortal/instantáneo desde Nvl 20.",
-    SHAMAN      = "Rama óptima: Mejora (cero downtime con Escudo de Agua/Lobo Fantasma en Nvl 20). Mantén Arma Viento Furioso y Lengua de Fuego.",
+    SHAMAN      = "Rama óptima: Mejora (cero downtime con Escudo de Agua y Lobo Fantasma en Nvl 20). Mantén Arma Viento Furioso y Lengua de Fuego.",
     DRUID       = "Rama óptima: Feral (Forma Felina en Nvl 20 = +30% vel. de movimiento). Alterna Oso para élites y Feral para misiones rápidas.",
-    DEATHKNIGHT = "Rama óptima: Sangre (autosustento total para élites y misiones de grupo solo). Aplica las 2 enfermedades y usa Golpe Letal para curarte.",
+    DEATHKNIGHT = "Rama óptima: Sangre (autosustento total para élites solo). Aplica las 2 enfermedades y usa Golpe Letal para curarte.",
 }
 
 local PROFESSIONS_GUIDE = {
@@ -127,538 +54,483 @@ local PROFESSIONS_GUIDE = {
     { name = "Inscripción (1–450)",   steps = "Pigmentos de hierbas + Vitela de pergamino: Alabastro (1–75), Oscura (75–150), Esmeralda (150–200), Violeta (200–250), Plateada (250–300), Abisal (300–350) y Tinta del mar (350–450)." },
 }
 
-local function GetStartOverrides(lvl)
-    local _, race = UnitRace("player")
-    if race == "Tauren" then
-        if lvl < 6 then return { zone = "Mulgore — Campamento Narache", x = 44.9, y = 77.2, desc = "Toma todas las misiones del Campamento Narache (Jefe Viento Ligero). Limpia el valle en círculo hacia el norte antes de salir hacia Pezuña de Sangre." } end
-        if lvl < 12 then return { zone = "Mulgore — Poblado Pezuña de Sangre", x = 46.8, y = 60.2, desc = "Fija tu Piedra de Hogar en Poblado Pezuña de Sangre. Completa las misiones de caza de Mulgore y a nivel 10 visita a tu instructor de clase." } end
-    elseif race == "Orc" or race == "Troll" then
-        if lvl < 6 then return { zone = "Durotar — Valle de los Retos", x = 42.9, y = 69.1, desc = "Toma las misiones iniciales de Kaltunk y Gornek. Limpia jabalíes y escorpiones en círculo; si eres Troll Druida, revisa tus habilidades de clase." } end
-        if lvl < 12 then return { zone = "Durotar — Cerrotajo", x = 52.0, y = 43.5, desc = "Fija Piedra de Hogar en Cerrotajo y completa la costa + Isla del Eco. A nivel 10 elige tu rama de talentos." } end
-    elseif race == "Scourge" then
-        if lvl < 6 then return { zone = "Claros de Tirisfal — Camposanto", x = 31.2, y = 66.0, desc = "Toma todas las misiones en Camposanto. Si eres No-Muerto Paladín, habla con Aramis Hammerhand en la capilla para tu cadena de clase ('Fe Inquebrantable')." } end
-        if lvl < 12 then return { zone = "Claros de Tirisfal — Rémol", x = 60.6, y = 51.8, desc = "Fija tu Piedra de Hogar en la Taberna de la Horca (Rémol) y limpia las granjas y el campamento escarlata. A nivel 10 visita tu instructor." } end
-    elseif race == "BloodElf" then
-        if lvl < 6 then return { zone = "Bosque Canción Eterna — Isla Caminante del Sol", x = 38.2, y = 21.0, desc = "Limpia la Isla del Caminante del Sol en círculo. Si eres Elfo de Sangre Chamán o Druida, revisa tu instructor local." } end
-        if lvl < 12 then return { zone = "Bosque Canción Eterna — Plaza Alalcón", x = 48.2, y = 46.0, desc = "Fija Piedra de Hogar en Plaza Alalcón y avanza hacia Tierras Fantasma en nivel 12 para subir rapidísimo." } end
-    elseif race == "Human" then
-        if lvl < 6 then return { zone = "Bosque de Elwynn — Villanorte", x = 48.2, y = 42.0, desc = "Completa el campamento de Villanorte. Si eres Humano Cazador, domestica tu mascota en nivel 10 para duplicar tu velocidad de leveo." } end
-        if lvl < 12 then return { zone = "Bosque de Elwynn — Villadorada", x = 43.2, y = 65.8, desc = "Fija Piedra de Hogar en la posada de Villadorada y limpia las minas de Fargodeep y Jasperlode." } end
-    elseif race == "Dwarf" or race == "Gnome" then
-        if lvl < 6 then return { zone = "Dun Morogh — Valle de Crestanevada", x = 29.8, y = 71.2, desc = "Completa todas las misiones del Valle de Crestanevada y cruza el túnel hacia Kharanos al nivel 5–6." } end
-        if lvl < 12 then return { zone = "Dun Morogh — Kharanos", x = 46.8, y = 52.5, desc = "Fija tu Piedra de Hogar en Kharanos y limpia las misiones de los troggs y enanos Hierro Negro." } end
-    elseif race == "NightElf" then
-        if lvl < 6 then return { zone = "Teldrassil — Aldea Sombra", x = 58.7, y = 44.3, desc = "Completa las misiones iniciales de Aldea Sombra y toma la ruta hacia Dolanaar." } end
-        if lvl < 12 then return { zone = "Teldrassil — Dolanaar", x = 55.5, y = 57.5, desc = "Fija tu Piedra de Hogar en Dolanaar y combina misiones de lago y túmulo hasta nivel 12." } end
-    elseif race == "Draenei" then
-        if lvl < 6 then return { zone = "Isla Bruma Azur — Lugar del Accidente", x = 79.5, y = 51.4, desc = "Completa el campamento del Valle de Ammen y avanza al oeste hacia Avanzada Azur." } end
-        if lvl < 12 then return { zone = "Isla Bruma Azur — Avanzada Azur", x = 48.5, y = 50.8, desc = "Fija Piedra de Hogar en Avanzada Azur y haz todas las misiones agrupadas." } end
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 1. Filtrado Personalizado por Facción, Raza y Clase (estilo Factoruide)
+-- ─────────────────────────────────────────────────────────────────────────────
+local function RaceMatches(filterStr, playerRace)
+    if not filterStr or filterStr == "" then return true end
+    for token in filterStr:gmatch("[^,]+") do
+        if token == playerRace then return true end
     end
-    return nil
+    return false
 end
 
-local function ResolveStep(route, idx)
-    local st = route[idx] or route[1]
-    if not st then return nil end
-    if idx == 1 or idx == 2 then
-        local ov = GetStartOverrides(idx == 1 and 1 or 6)
-        if ov then
-            return { minL = st.minL, maxL = st.maxL, req = st.req, title = st.title, zone = ov.zone, x = ov.x, y = ov.y, desc = ov.desc }
+local cachedRoute = nil
+local function GetActiveRoute()
+    if cachedRoute then return cachedRoute end
+    local raw = (UnitFactionGroup("player") == "Alliance")
+        and (_G.AKAME_GUIDE_ALLIANCE or {})
+        or (_G.AKAME_GUIDE_HORDE or {})
+    local _, pRace = UnitRace("player")
+    local _, pClass = UnitClass("player")
+    local out = {}
+    for _, st in ipairs(raw) do
+        local rOk = RaceMatches(st.f, pRace)
+        local cOk = (not st.cl or st.cl == "" or st.cl == pClass)
+        if rOk and cOk then
+            table.insert(out, st)
         end
     end
-    return st
-end
-
-local function RotateTexture(tex, angle)
-    local s = math.sin(angle)
-    local c = math.cos(angle)
-    local ulx = 0.5 + (-0.5 * c - (-0.5) * s)
-    local uly = 0.5 + (-0.5 * s + (-0.5) * c)
-    local llx = 0.5 + (-0.5 * c - ( 0.5) * s)
-    local lly = 0.5 + (-0.5 * s + ( 0.5) * c)
-    local urx = 0.5 + ( 0.5 * c - (-0.5) * s)
-    local ury = 0.5 + ( 0.5 * s + (-0.5) * c)
-    local lrx = 0.5 + ( 0.5 * c - ( 0.5) * s)
-    local lry = 0.5 + ( 0.5 * s + ( 0.5) * c)
-    tex:SetTexCoord(ulx, uly, llx, lly, urx, ury, lrx, lry)
-end
-
-local function GetActiveRoute()
-    return (UnitFactionGroup("player") == "Alliance") and ALLIANCE_ROUTE or HORDE_ROUTE
+    if #out == 0 then out = raw end
+    cachedRoute = out
+    return out
 end
 
 local function CanAccessTier(req)
     local lvl = UnitLevel("player") or 1
     if req == "free" or lvl <= 20 then return true end
-    if req == "basic" then
-        return (gState.plan == "basic" or gState.plan == "pro") and gState.assigned
-    end
-    if req == "pro" then
-        return (gState.plan == "pro") and gState.assigned
-    end
+    if req == "basic" then return (gState.plan == "basic" or gState.plan == "pro") and gState.assigned end
+    if req == "pro" then return (gState.plan == "pro") and gState.assigned end
     return false
 end
 
-local curStepIdx = 1
-local activeTab = "route" -- "route" | "skills" | "profs" | "plan"
+local function RotateTexture(tex, angle)
+    local s = math.sin(angle)
+    local c = math.cos(angle)
+    tex:SetTexCoord(
+        0.5 + (-0.5 * c + 0.5 * s), 0.5 + (-0.5 * s - 0.5 * c),
+        0.5 + (-0.5 * c - 0.5 * s), 0.5 + (-0.5 * s + 0.5 * c),
+        0.5 + ( 0.5 * c + 0.5 * s), 0.5 + ( 0.5 * s - 0.5 * c),
+        0.5 + ( 0.5 * c - 0.5 * s), 0.5 + ( 0.5 * s + 0.5 * c)
+    )
+end
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- 2. Panel Flotante Compacto + Flecha Direccional Rotativa
+-- 2. Seguimiento en Vivo del Quest Log + Misiones Completadas (Auto-Avance)
+-- ─────────────────────────────────────────────────────────────────────────────
+local completedQuests = {}
+local activeLog = {} -- [questID] = { complete = bool, objs = { "..." } }
+
+local function RefreshQuestState()
+    if GetQuestsCompleted then
+        pcall(function()
+            local tmp = GetQuestsCompleted({})
+            if type(tmp) == "table" then completedQuests = tmp end
+        end)
+    end
+    wipe(activeLog)
+    local numEntries = GetNumQuestLogEntries and GetNumQuestLogEntries() or 0
+    for i = 1, numEntries do
+        local _, _, _, _, isHeader, _, isComplete, _, qID = GetQuestLogTitle(i)
+        if not isHeader and qID and qID > 0 then
+            local objs = {}
+            local nObj = GetNumQuestLeaderBoards and GetNumQuestLeaderBoards(i) or 0
+            for j = 1, nObj do
+                local txt, _, done = GetQuestLogLeaderBoard(j, i)
+                if txt then
+                    table.insert(objs, (done and "|cff22c55e✓ " or "|cffffffff• ") .. txt .. "|r")
+                end
+            end
+            activeLog[qID] = { complete = (isComplete == 1 or isComplete == true), objs = objs }
+        end
+    end
+end
+
+local function IsStepDone(st)
+    if not st or not st.q then return false end
+    local done = completedQuests[st.q]
+    local log = activeLog[st.q]
+    if st.a == "A" then return done or (log ~= nil) end
+    if st.a == "C" then return done or (log ~= nil and log.complete) end
+    if st.a == "T" then return done end
+    return false
+end
+
+local ACTION_META = {
+    A = { tag = "ACEPTAR",  color = "|cffffd100", bg = { 0.42, 0.30, 0.04 } },
+    C = { tag = "OBJETIVO", color = "|cff38bdf8", bg = { 0.05, 0.24, 0.40 } },
+    T = { tag = "ENTREGAR", color = "|cff22c55e", bg = { 0.06, 0.34, 0.16 } },
+}
+
+local curStepIdx = 1
+local activeTab = "route"
+local arrowEnabled = true
+local autoQuestEnabled = true
+
+local function JumpToNextIncomplete(fromStart)
+    RefreshQuestState()
+    local route = GetActiveRoute()
+    local start = fromStart and 1 or curStepIdx
+    local lvl = UnitLevel("player") or 1
+    for i = start, #route do
+        local st = route[i]
+        if not IsStepDone(st) and (not fromStart or st.l <= lvl + 2) then
+            curStepIdx = i
+            return
+        end
+    end
+    for i = 1, #route do
+        if not IsStepDone(route[i]) then
+            curStepIdx = i
+            return
+        end
+    end
+end
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 3. Flecha Flotante + Tira Compacta estilo Zygor / Factoruide
+-- ─────────────────────────────────────────────────────────────────────────────
+local floatArrow = CreateFrame("Frame", "AkameGuideArrowFrame", UIParent)
+floatArrow:SetSize(280, 128)
+floatArrow:SetPoint("TOP", UIParent, "TOP", 0, -76)
+floatArrow:SetFrameStrata("HIGH")
+floatArrow:SetMovable(true); floatArrow:EnableMouse(true); floatArrow:RegisterForDrag("LeftButton")
+floatArrow:SetScript("OnDragStart", floatArrow.StartMoving)
+floatArrow:SetScript("OnDragStop", floatArrow.StopMovingOrSizing)
+floatArrow:Hide()
+
+local floatRing = floatArrow:CreateTexture(nil, "BACKGROUND")
+floatRing:SetSize(64, 64); floatRing:SetPoint("TOP", 0, 0)
+floatRing:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+floatRing:SetVertexColor(0.05, 0.06, 0.10, 0.65)
+
+local floatArrowTex = floatArrow:CreateTexture(nil, "OVERLAY")
+floatArrowTex:SetSize(48, 48); floatArrowTex:SetPoint("CENTER", floatRing, "CENTER", 0, 0)
+floatArrowTex:SetTexture("Interface\\Minimap\\MinimapArrow")
+floatArrowTex:SetVertexColor(1, 0.84, 0.14, 1)
+
+local floatDistFS = floatArrow:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+floatDistFS:SetPoint("TOP", floatRing, "BOTTOM", 0, 4)
+floatDistFS:SetWidth(260); floatDistFS:SetJustifyH("CENTER")
+floatDistFS:SetTextColor(1, 0.88, 0.30)
+
+-- Tira compacta de paso actual bajo la flecha (Factoruide Minimal Mode)
+local miniStrip = CreateFrame("Frame", nil, floatArrow)
+miniStrip:SetSize(276, 48)
+miniStrip:SetPoint("TOP", floatDistFS, "BOTTOM", 0, -3)
+miniStrip:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+miniStrip:SetBackdropColor(0.04, 0.045, 0.07, 0.92)
+miniStrip:SetBackdropBorderColor(0.28, 0.30, 0.42, 0.95)
+
+local miniPrev = CreateFrame("Button", nil, miniStrip)
+miniPrev:SetSize(18, 46); miniPrev:SetPoint("LEFT", 1, 0)
+local mpFS = miniPrev:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); mpFS:SetPoint("CENTER"); mpFS:SetText("<")
+miniPrev:SetScript("OnClick", function() curStepIdx = math.max(1, curStepIdx - 1); if _G.AkameGuide_Render then _G.AkameGuide_Render() end end)
+
+local miniNext = CreateFrame("Button", nil, miniStrip)
+miniNext:SetSize(18, 46); miniNext:SetPoint("RIGHT", -1, 0)
+local mnFS = miniNext:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); mnFS:SetPoint("CENTER"); mnFS:SetText(">")
+miniNext:SetScript("OnClick", function() local r = GetActiveRoute(); curStepIdx = math.min(#r, curStepIdx + 1); if _G.AkameGuide_Render then _G.AkameGuide_Render() end end)
+
+local miniTitle = miniStrip:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+miniTitle:SetPoint("TOPLEFT", 22, -6); miniTitle:SetWidth(232); miniTitle:SetHeight(16)
+miniTitle:SetJustifyH("LEFT"); miniTitle:SetJustifyV("TOP")
+
+local miniSub = miniStrip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+miniSub:SetPoint("TOPLEFT", 22, -22); miniSub:SetWidth(232); miniSub:SetHeight(24)
+miniSub:SetJustifyH("LEFT"); miniSub:SetJustifyV("TOP"); miniSub:SetWordWrap(true)
+miniSub:SetTextColor(0.82, 0.86, 0.94)
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 4. Panel Completo (/guia, /rutas, /zygor)
 -- ─────────────────────────────────────────────────────────────────────────────
 local frame = CreateFrame("Frame", "AkameGuideFrame", UIParent)
-frame:SetSize(440, 390)
-frame:SetPoint("RIGHT", UIParent, "RIGHT", -36, 40)
+frame:SetSize(460, 446)
+frame:SetPoint("RIGHT", UIParent, "RIGHT", -32, 30)
 frame:SetFrameStrata("DIALOG")
-frame:SetBackdrop({
-    bgFile   = "Interface\\Buttons\\WHITE8x8",
-    edgeFile = "Interface\\Buttons\\WHITE8x8",
-    tile = false, edgeSize = 1,
-})
+frame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
 frame:SetBackdropColor(0.042, 0.046, 0.068, 0.96)
 frame:SetBackdropBorderColor(0.24, 0.26, 0.34, 1)
-frame:SetMovable(true)
-frame:EnableMouse(true)
-frame:RegisterForDrag("LeftButton")
+frame:SetMovable(true); frame:EnableMouse(true); frame:RegisterForDrag("LeftButton")
 frame:SetScript("OnDragStart", frame.StartMoving)
 frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 frame:Hide()
 table.insert(UISpecialFrames, "AkameGuideFrame")
 
 local accent = frame:CreateTexture(nil, "OVERLAY")
-accent:SetTexture("Interface\\Buttons\\WHITE8x8")
-accent:SetVertexColor(0.86, 0.16, 0.20, 1)
-accent:SetPoint("TOPLEFT", 1, -1)
-accent:SetPoint("TOPRIGHT", -1, -1)
-accent:SetHeight(2)
+accent:SetTexture("Interface\\Buttons\\WHITE8x8"); accent:SetVertexColor(0.86, 0.16, 0.20, 1)
+accent:SetPoint("TOPLEFT", 1, -1); accent:SetPoint("TOPRIGHT", -1, -1); accent:SetHeight(2)
 
 local headerTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-headerTitle:SetPoint("TOPLEFT", 14, -10)
-headerTitle:SetTextColor(1, 0.85, 0.30)
-headerTitle:SetText("AKAME GUIDE — RUTAS ESTILO ZYGOR")
+headerTitle:SetPoint("TOPLEFT", 14, -10); headerTitle:SetTextColor(1, 0.85, 0.30)
+headerTitle:SetText("AKAME GUIDE v2.0 — ZYGOR + FACTORUIDE")
 
 local badgeFS = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-badgeFS:SetPoint("TOPLEFT", headerTitle, "BOTTOMLEFT", 0, -2)
-badgeFS:SetTextColor(0.70, 0.75, 0.85)
-badgeFS:SetText("Prueba Gratis (Nvl 1–20)")
+badgeFS:SetPoint("TOPLEFT", headerTitle, "BOTTOMLEFT", 0, -2); badgeFS:SetTextColor(0.70, 0.75, 0.85)
 
-local arrowEnabled = true
+local function MakeTopBtn(xOff, w, label, onClick)
+    local b = CreateFrame("Button", nil, frame)
+    b:SetSize(w, 20); b:SetPoint("TOPRIGHT", xOff, -8)
+    b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    b:SetBackdropColor(0.10, 0.11, 0.16, 1); b:SetBackdropBorderColor(0.28, 0.30, 0.40, 1)
+    local fs = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); fs:SetPoint("CENTER"); fs:SetText(label)
+    b.fs = fs
+    b:SetScript("OnClick", onClick)
+    return b
+end
 
--- ── Flecha Direccional Flotante Independiente (estilo Zygor) ──
-local floatArrow = CreateFrame("Frame", "AkameGuideArrowFrame", UIParent)
-floatArrow:SetSize(86, 86)
-floatArrow:SetPoint("TOP", UIParent, "TOP", 0, -92)
-floatArrow:SetFrameStrata("HIGH")
-floatArrow:SetMovable(true)
-floatArrow:EnableMouse(true)
-floatArrow:RegisterForDrag("LeftButton")
-floatArrow:SetScript("OnDragStart", floatArrow.StartMoving)
-floatArrow:SetScript("OnDragStop", floatArrow.StopMovingOrSizing)
-floatArrow:Hide()
-
-local floatRing = floatArrow:CreateTexture(nil, "BACKGROUND")
-floatRing:SetSize(72, 72)
-floatRing:SetPoint("CENTER", 0, 8)
-floatRing:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
-floatRing:SetVertexColor(0.05, 0.06, 0.10, 0.55)
-
-local floatArrowTex = floatArrow:CreateTexture(nil, "OVERLAY")
-floatArrowTex:SetSize(56, 56)
-floatArrowTex:SetPoint("CENTER", 0, 8)
-floatArrowTex:SetTexture("Interface\\Minimap\\MinimapArrow")
-floatArrowTex:SetVertexColor(1, 0.84, 0.14, 1)
-
-local floatDistFS = floatArrow:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-floatDistFS:SetPoint("TOP", floatArrowTex, "BOTTOM", 0, 2)
-floatDistFS:SetWidth(220)
-floatDistFS:SetJustifyH("CENTER")
-floatDistFS:SetTextColor(1, 0.88, 0.30)
-
-local floatSubFS = floatArrow:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-floatSubFS:SetPoint("TOP", floatDistFS, "BOTTOM", 0, -1)
-floatSubFS:SetWidth(240)
-floatSubFS:SetJustifyH("CENTER")
-floatSubFS:SetTextColor(0.85, 0.90, 0.98)
-
-local arrowToggleBtn = CreateFrame("Button", nil, frame)
-arrowToggleBtn:SetSize(54, 20)
-arrowToggleBtn:SetPoint("TOPRIGHT", -34, -8)
-arrowToggleBtn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-arrowToggleBtn:SetBackdropColor(0.18, 0.14, 0.05, 0.95)
-arrowToggleBtn:SetBackdropBorderColor(0.96, 0.72, 0.20, 0.85)
-local atFS = arrowToggleBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-atFS:SetPoint("CENTER", 0, 0)
-atFS:SetTextColor(1, 0.88, 0.35)
-atFS:SetText("Flecha")
-arrowToggleBtn:SetScript("OnClick", function()
+MakeTopBtn(-8, 22, "X", function() frame:Hide() end)
+local arrowBtn = MakeTopBtn(-34, 52, "Flecha", function()
     arrowEnabled = not arrowEnabled
-    if arrowEnabled then
-        floatArrow:Show()
-        arrowToggleBtn:SetBackdropColor(0.18, 0.14, 0.05, 0.95)
-    else
-        floatArrow:Hide()
-        arrowToggleBtn:SetBackdropColor(0.08, 0.09, 0.13, 0.95)
-    end
+    if arrowEnabled then floatArrow:Show() else floatArrow:Hide() end
+    if _G.AkameGuide_Render then _G.AkameGuide_Render() end
+end)
+local autoBtn = MakeTopBtn(-90, 56, "Auto-Q", function()
+    autoQuestEnabled = not autoQuestEnabled
+    if AkameCoreDB then AkameCoreDB.guideAutoQuest = autoQuestEnabled end
+    if _G.AkameGuide_Render then _G.AkameGuide_Render() end
 end)
 
-local closeBtn = CreateFrame("Button", nil, frame)
-closeBtn:SetSize(20, 20)
-closeBtn:SetPoint("TOPRIGHT", -8, -8)
-closeBtn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-closeBtn:SetBackdropColor(0.10, 0.11, 0.16, 1)
-closeBtn:SetBackdropBorderColor(0.28, 0.30, 0.40, 1)
-local cx = closeBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-cx:SetPoint("CENTER", 0, 0)
-cx:SetText("X")
-closeBtn:SetScript("OnClick", function() frame:Hide() end)
-
--- Pestañas
 local tabs = {}
 local tabDefs = {
-    { key = "route",  label = "Ruta 1-80",   w = 96 },
-    { key = "skills", label = "Skills/Build", w = 104 },
-    { key = "profs",  label = "Profesiones", w = 104 },
-    { key = "plan",   label = "Mi Plan",     w = 94 },
+    { key = "route",  label = "Ruta Paso a Paso", w = 124 },
+    { key = "skills", label = "Skills/Build",     w = 98 },
+    { key = "profs",  label = "Profesiones",      w = 98 },
+    { key = "plan",   label = "Mi Plan",          w = 96 },
 }
 local tx = 14
 for _, td in ipairs(tabDefs) do
     local tb = CreateFrame("Button", nil, frame)
-    tb:SetSize(td.w, 22)
-    tb:SetPoint("TOPLEFT", tx, -44)
+    tb:SetSize(td.w, 22); tb:SetPoint("TOPLEFT", tx, -44)
     tb:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-    local tfs = tb:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    tfs:SetPoint("CENTER", 0, 0)
-    tfs:SetText(td.label)
-    tb.fs = tfs
-    tb:SetScript("OnClick", function()
-        activeTab = td.key
-        if _G.AkameGuide_Render then _G.AkameGuide_Render() end
-    end)
+    local tfs = tb:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); tfs:SetPoint("CENTER"); tfs:SetText(td.label)
+    tb:SetScript("OnClick", function() activeTab = td.key; if _G.AkameGuide_Render then _G.AkameGuide_Render() end end)
     tabs[td.key] = tb
     tx = tx + td.w + 4
 end
 
--- Banner adaptativo XP / Buffs
 local buffBanner = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-buffBanner:SetPoint("TOPLEFT", 14, -74)
-buffBanner:SetPoint("RIGHT", -14, 0)
-buffBanner:SetJustifyH("LEFT")
-buffBanner:SetTextColor(0.35, 0.85, 0.55)
+buffBanner:SetPoint("TOPLEFT", 14, -73); buffBanner:SetWidth(432); buffBanner:SetJustifyH("LEFT"); buffBanner:SetTextColor(0.35, 0.85, 0.55)
 
--- Contenedor principal
 local bodyBox = CreateFrame("Frame", nil, frame)
-bodyBox:SetPoint("TOPLEFT", 14, -96)
-bodyBox:SetPoint("BOTTOMRIGHT", -14, 14)
+bodyBox:SetPoint("TOPLEFT", 14, -92); bodyBox:SetPoint("BOTTOMRIGHT", -14, 14)
 bodyBox:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-bodyBox:SetBackdropColor(0.06, 0.065, 0.095, 0.95)
-bodyBox:SetBackdropBorderColor(0.18, 0.20, 0.28, 1)
+bodyBox:SetBackdropColor(0.06, 0.065, 0.095, 0.95); bodyBox:SetBackdropBorderColor(0.18, 0.20, 0.28, 1)
 
--- ── Vista: RUTA 1-80 + FLECHA DIRECCIONAL ──
-local routeView = CreateFrame("Frame", nil, bodyBox)
-routeView:SetAllPoints(bodyBox)
+-- ── Vista RUTA PASO A PASO + COLA DE PRÓXIMOS PASOS ──
+local routeView = CreateFrame("Frame", nil, bodyBox); routeView:SetAllPoints(bodyBox)
 
-local arrowFrame = CreateFrame("Frame", nil, routeView)
-arrowFrame:SetSize(44, 44)
-arrowFrame:SetPoint("TOPLEFT", 12, -12)
-arrowFrame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-arrowFrame:SetBackdropColor(0.09, 0.10, 0.15, 0.95)
-arrowFrame:SetBackdropBorderColor(0.96, 0.72, 0.20, 0.85)
+local stepBox = CreateFrame("Frame", nil, routeView)
+stepBox:SetPoint("TOPLEFT", 10, -10); stepBox:SetSize(412, 118)
+stepBox:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+stepBox:SetBackdropColor(0.08, 0.09, 0.13, 0.95); stepBox:SetBackdropBorderColor(0.35, 0.38, 0.50, 0.9)
 
-local arrowTex = arrowFrame:CreateTexture(nil, "OVERLAY")
-arrowTex:SetSize(32, 32)
-arrowTex:SetPoint("CENTER", 0, 0)
-arrowTex:SetTexture("Interface\\Minimap\\MinimapArrow")
-arrowTex:SetVertexColor(1, 0.84, 0.14, 1)
+local stepBadge = stepBox:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+stepBadge:SetPoint("TOPLEFT", 10, -8); stepBadge:SetWidth(392); stepBadge:SetJustifyH("LEFT")
 
-local distFS = arrowFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-distFS:SetPoint("TOP", arrowFrame, "BOTTOM", 0, -3)
-distFS:SetTextColor(1, 0.85, 0.30)
-distFS:SetText("--")
+local stepTitle = stepBox:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+stepTitle:SetPoint("TOPLEFT", 10, -24); stepTitle:SetWidth(392); stepTitle:SetHeight(22)
+stepTitle:SetJustifyH("LEFT"); stepTitle:SetJustifyV("TOP"); stepTitle:SetTextColor(1, 0.90, 0.45)
 
-local stepTitle = routeView:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-stepTitle:SetPoint("TOPLEFT", arrowFrame, "TOPRIGHT", 12, 0)
-stepTitle:SetWidth(324)
-stepTitle:SetHeight(24)
-stepTitle:SetJustifyH("LEFT")
-stepTitle:SetJustifyV("TOP")
-stepTitle:SetWordWrap(true)
-stepTitle:SetTextColor(1, 0.88, 0.35)
+local stepZone = stepBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+stepZone:SetPoint("TOPLEFT", 10, -45); stepZone:SetWidth(392); stepZone:SetHeight(16)
+stepZone:SetJustifyH("LEFT"); stepZone:SetTextColor(0.35, 0.78, 1.0)
 
-local stepZone = routeView:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-stepZone:SetPoint("TOPLEFT", stepTitle, "BOTTOMLEFT", 0, -2)
-stepZone:SetWidth(324)
-stepZone:SetHeight(28)
-stepZone:SetJustifyH("LEFT")
-stepZone:SetJustifyV("TOP")
-stepZone:SetWordWrap(true)
-stepZone:SetTextColor(0.35, 0.78, 1.0)
+local stepDesc = stepBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+stepDesc:SetPoint("TOPLEFT", 10, -64); stepDesc:SetWidth(392); stepDesc:SetHeight(48)
+stepDesc:SetJustifyH("LEFT"); stepDesc:SetJustifyV("TOP"); stepDesc:SetWordWrap(true)
+stepDesc:SetTextColor(0.90, 0.92, 0.96)
 
-local stepDesc = routeView:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-stepDesc:SetPoint("TOPLEFT", 14, -84)
-stepDesc:SetWidth(382)
-stepDesc:SetHeight(112)
-stepDesc:SetJustifyH("LEFT")
-stepDesc:SetJustifyV("TOP")
-stepDesc:SetWordWrap(true)
-stepDesc:SetTextColor(0.88, 0.90, 0.95)
+local queueHeader = routeView:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+queueHeader:SetPoint("TOPLEFT", 12, -138); queueHeader:SetTextColor(0.75, 0.80, 0.90)
+queueHeader:SetText("PRÓXIMOS PASOS EN TU RUTA (clic para saltar):")
 
-local lockOverlayFS = routeView:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-lockOverlayFS:SetPoint("BOTTOM", 0, 52)
-lockOverlayFS:SetWidth(370)
-lockOverlayFS:SetJustifyH("CENTER")
-lockOverlayFS:SetTextColor(1, 0.45, 0.45)
+local qRows = {}
+for i = 1, 5 do
+    local b = CreateFrame("Button", nil, routeView)
+    b:SetSize(412, 26); b:SetPoint("TOPLEFT", 10, -156 - (i - 1) * 28)
+    b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    b:SetBackdropColor(0.075, 0.08, 0.115, 0.92); b:SetBackdropBorderColor(0.16, 0.18, 0.25, 1)
+    b.fs = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    b.fs:SetPoint("LEFT", 8, 0); b.fs:SetWidth(396); b.fs:SetJustifyH("LEFT")
+    b:Hide()
+    qRows[i] = b
+end
 
-local prevStepBtn = CreateFrame("Button", nil, routeView)
-prevStepBtn:SetSize(96, 26)
-prevStepBtn:SetPoint("BOTTOMLEFT", 14, 12)
-prevStepBtn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-prevStepBtn:SetBackdropColor(0.10, 0.11, 0.16, 1)
-prevStepBtn:SetBackdropBorderColor(0.28, 0.30, 0.40, 1)
-local psFS = prevStepBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-psFS:SetPoint("CENTER", 0, 0); psFS:SetText("< Anterior")
-prevStepBtn:SetScript("OnClick", function()
-    curStepIdx = math.max(1, curStepIdx - 1)
-    _G.AkameGuide_Render()
-end)
-
-local autoStepBtn = CreateFrame("Button", nil, routeView)
-autoStepBtn:SetSize(130, 26)
-autoStepBtn:SetPoint("BOTTOM", 0, 12)
-autoStepBtn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-autoStepBtn:SetBackdropColor(0.12, 0.32, 0.20, 0.95)
-autoStepBtn:SetBackdropBorderColor(0.25, 0.80, 0.45, 1)
-local asFS = autoStepBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-asFS:SetPoint("CENTER", 0, 0); asFS:SetText("Ir a mi Nivel")
-autoStepBtn:SetScript("OnClick", function()
-    local lvl = UnitLevel("player") or 1
-    local route = GetActiveRoute()
-    for i, st in ipairs(route) do
-        if lvl >= st.minL and lvl <= st.maxL then curStepIdx = i; break end
-    end
-    _G.AkameGuide_Render()
-end)
-
-local nextStepBtn = CreateFrame("Button", nil, routeView)
-nextStepBtn:SetSize(96, 26)
-nextStepBtn:SetPoint("BOTTOMRIGHT", -14, 12)
-nextStepBtn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-nextStepBtn:SetBackdropColor(0.78, 0.16, 0.20, 0.95)
-nextStepBtn:SetBackdropBorderColor(1, 0.45, 0.45, 1)
-local nsFS = nextStepBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-nsFS:SetPoint("CENTER", 0, 0); nsFS:SetText("Siguiente >")
-nextStepBtn:SetScript("OnClick", function()
-    local route = GetActiveRoute()
-    curStepIdx = math.min(#route, curStepIdx + 1)
-    _G.AkameGuide_Render()
-end)
-
--- ── Vista: SKILLS / BUILDS ──
-local skillsView = CreateFrame("Frame", nil, bodyBox)
-skillsView:SetAllPoints(bodyBox)
-skillsView:Hide()
-
-local skillsText = skillsView:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-skillsText:SetPoint("TOPLEFT", 14, -14)
-skillsText:SetPoint("BOTTOMRIGHT", -14, 14)
-skillsText:SetJustifyH("LEFT")
-skillsText:SetJustifyV("TOP")
-skillsText:SetWordWrap(true)
-
--- ── Vista: PROFESIONES 1-450 (Plan Pro) ──
-local profsView = CreateFrame("Frame", nil, bodyBox)
-profsView:SetAllPoints(bodyBox)
-profsView:Hide()
-
-local profIdx = 1
-local profHeader = profsView:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-profHeader:SetPoint("TOPLEFT", 14, -14)
-profHeader:SetTextColor(1, 0.85, 0.30)
-
-local profBody = profsView:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-profBody:SetPoint("TOPLEFT", 14, -40)
-profBody:SetWidth(382)
-profBody:SetHeight(165)
-profBody:SetJustifyH("LEFT")
-profBody:SetJustifyV("TOP")
-profBody:SetWordWrap(true)
-
-local profPrev = CreateFrame("Button", nil, profsView)
-profPrev:SetSize(96, 24)
-profPrev:SetPoint("BOTTOMLEFT", 14, 12)
-profPrev:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-profPrev:SetBackdropColor(0.10, 0.11, 0.16, 1); profPrev:SetBackdropBorderColor(0.28, 0.30, 0.40, 1)
-local ppFS = profPrev:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-ppFS:SetPoint("CENTER", 0, 0); ppFS:SetText("< Profesión")
-profPrev:SetScript("OnClick", function() profIdx = (profIdx > 1) and (profIdx - 1) or #PROFESSIONS_GUIDE; _G.AkameGuide_Render() end)
-
-local profNext = CreateFrame("Button", nil, profsView)
-profNext:SetSize(96, 24)
-profNext:SetPoint("BOTTOMRIGHT", -14, 12)
-profNext:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-profNext:SetBackdropColor(0.78, 0.16, 0.20, 0.95); profNext:SetBackdropBorderColor(1, 0.45, 0.45, 1)
-local pnFS = profNext:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-pnFS:SetPoint("CENTER", 0, 0); pnFS:SetText("Profesión >")
-profNext:SetScript("OnClick", function() profIdx = (profIdx < #PROFESSIONS_GUIDE) and (profIdx + 1) or 1; _G.AkameGuide_Render() end)
-
--- ── Vista: MI PLAN & CUPOS (Básico 2 PJs / Pro 5 PJs) ──
-local planView = CreateFrame("Frame", nil, bodyBox)
-planView:SetAllPoints(bodyBox)
-planView:Hide()
-
-local planInfoFS = planView:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-planInfoFS:SetPoint("TOPLEFT", 14, -12)
-planInfoFS:SetPoint("RIGHT", -14, 0)
-planInfoFS:SetJustifyH("LEFT")
-planInfoFS:SetWordWrap(true)
-
-local planStatusFS = planView:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-planStatusFS:SetPoint("BOTTOM", 0, 10)
-planStatusFS:SetWidth(380)
-planStatusFS:SetJustifyH("CENTER")
-
-local function MakePlanBtn(parent, x, y, w, h, label, r, g, b, onClick)
+local function MakeNavBtn(parent, anchor, x, w, label, r, g, b, fn)
     local btn = CreateFrame("Button", nil, parent)
-    btn:SetSize(w, h)
-    btn:SetPoint("TOPLEFT", x, y)
+    btn:SetSize(w, 26); btn:SetPoint(anchor, x, 10)
     btn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-    btn:SetBackdropColor(r, g, b, 0.95)
-    btn:SetBackdropBorderColor(1, 0.80, 0.28, 0.8)
-    local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    fs:SetPoint("CENTER", 0, 0); fs:SetTextColor(1, 1, 1); fs:SetText(label)
-    btn:SetScript("OnClick", onClick)
+    btn:SetBackdropColor(r, g, b, 0.95); btn:SetBackdropBorderColor(0.45, 0.48, 0.60, 0.9)
+    local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); fs:SetPoint("CENTER"); fs:SetText(label)
+    btn:SetScript("OnClick", fn)
     return btn
 end
 
-MakePlanBtn(planView, 14, -108, 186, 30, "Básico: 2 PJs (250 AC/30d)", 0.14, 0.34, 0.58, function() SendApi("GUIDE_BUY|basic") end)
-MakePlanBtn(planView, 212, -108, 186, 30, "Pro: 5 PJs (450 AC/30d)", 0.78, 0.16, 0.20, function() SendApi("GUIDE_BUY|pro") end)
-MakePlanBtn(planView, 14, -148, 186, 26, "Asignar este PJ al cupo", 0.12, 0.42, 0.24, function() SendApi("GUIDE_ASSIGN") end)
-MakePlanBtn(planView, 212, -148, 186, 26, "Liberar cupo de este PJ", 0.22, 0.22, 0.28, function() SendApi("GUIDE_UNASSIGN|0") end)
+MakeNavBtn(routeView, "BOTTOMLEFT",  10, 96,  "< Anterior",  0.10, 0.11, 0.16, function() curStepIdx = math.max(1, curStepIdx - 1); _G.AkameGuide_Render() end)
+MakeNavBtn(routeView, "BOTTOM",       0, 150, "Auto-Sincronizar PJ", 0.12, 0.34, 0.20, function() JumpToNextIncomplete(true); _G.AkameGuide_Render() end)
+MakeNavBtn(routeView, "BOTTOMRIGHT", -10, 96, "Siguiente >", 0.78, 0.16, 0.20, function() local r = GetActiveRoute(); curStepIdx = math.min(#r, curStepIdx + 1); _G.AkameGuide_Render() end)
 
-local slotsListFS = planView:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-slotsListFS:SetPoint("TOPLEFT", 14, -186)
-slotsListFS:SetWidth(382)
-slotsListFS:SetHeight(65)
-slotsListFS:SetJustifyH("LEFT")
-slotsListFS:SetJustifyV("TOP")
-slotsListFS:SetWordWrap(true)
+-- ── Vista SKILLS / BUILDS ──
+local skillsView = CreateFrame("Frame", nil, bodyBox); skillsView:SetAllPoints(bodyBox); skillsView:Hide()
+local skillsText = skillsView:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+skillsText:SetPoint("TOPLEFT", 14, -14); skillsText:SetWidth(404); skillsText:SetHeight(290)
+skillsText:SetJustifyH("LEFT"); skillsText:SetJustifyV("TOP"); skillsText:SetWordWrap(true)
 
--- Rotación en vivo de ambas flechas (panel + flotante estilo Zygor)
-local arrowUpdateTimer = 0
-local function UpdateArrows(_, elapsed)
-    arrowUpdateTimer = arrowUpdateTimer + (elapsed or 0)
-    if arrowUpdateTimer < 0.05 then return end
-    arrowUpdateTimer = 0
-    if not frame:IsShown() and not floatArrow:IsShown() then return end
+-- ── Vista PROFESIONES 1–450 (Plan Pro) ──
+local profsView = CreateFrame("Frame", nil, bodyBox); profsView:SetAllPoints(bodyBox); profsView:Hide()
+local profIdx = 1
+local profHeader = profsView:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+profHeader:SetPoint("TOPLEFT", 14, -14); profHeader:SetTextColor(1, 0.85, 0.30)
+local profBody = profsView:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+profBody:SetPoint("TOPLEFT", 14, -40); profBody:SetWidth(404); profBody:SetHeight(220)
+profBody:SetJustifyH("LEFT"); profBody:SetJustifyV("TOP"); profBody:SetWordWrap(true)
+MakeNavBtn(profsView, "BOTTOMLEFT", 12, 108, "< Profesión", 0.10, 0.11, 0.16, function() profIdx = (profIdx > 1) and (profIdx - 1) or #PROFESSIONS_GUIDE; _G.AkameGuide_Render() end)
+MakeNavBtn(profsView, "BOTTOMRIGHT", -12, 108, "Profesión >", 0.78, 0.16, 0.20, function() profIdx = (profIdx < #PROFESSIONS_GUIDE) and (profIdx + 1) or 1; _G.AkameGuide_Render() end)
 
-    local route = GetActiveRoute()
-    local st = ResolveStep(route, curStepIdx)
-    if not st then return end
-    local px, py = GetPlayerMapPosition("player")
-    if not px or not py or (px == 0 and py == 0) then
-        distFS:SetText("Mapa")
-        floatDistFS:SetText("Abre el mapa")
-        floatSubFS:SetText(st.zone or "")
-        return
-    end
+-- ── Vista MI PLAN & CUPOS ──
+local planView = CreateFrame("Frame", nil, bodyBox); planView:SetAllPoints(bodyBox); planView:Hide()
+local planInfoFS = planView:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+planInfoFS:SetPoint("TOPLEFT", 14, -12); planInfoFS:SetWidth(404); planInfoFS:SetHeight(72)
+planInfoFS:SetJustifyH("LEFT"); planInfoFS:SetJustifyV("TOP"); planInfoFS:SetWordWrap(true)
+local planStatusFS = planView:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+planStatusFS:SetPoint("BOTTOM", 0, 12); planStatusFS:SetWidth(400); planStatusFS:SetJustifyH("CENTER")
 
-    local dx = (st.x / 100) - px
-    local dy = py - (st.y / 100) -- +dy = Norte
-    local d = math.sqrt(dx * dx + dy * dy)
-    local pct = math.floor(d * 100 + 0.5)
-    local facing = GetPlayerFacing and GetPlayerFacing() or 0
-    local rel = math.atan2(-dx, dy) - facing
-
-    RotateTexture(arrowTex, rel)
-    RotateTexture(floatArrowTex, rel)
-
-    if pct <= 5 then
-        arrowTex:SetVertexColor(0.20, 1.0, 0.45, 1)
-        floatArrowTex:SetVertexColor(0.20, 1.0, 0.45, 1)
-        distFS:SetText("¡AQUÍ!")
-        floatDistFS:SetText("¡Llegaste! (" .. pct .. "%)")
-    else
-        arrowTex:SetVertexColor(1, 0.84, 0.14, 1)
-        floatArrowTex:SetVertexColor(1, 0.84, 0.14, 1)
-        distFS:SetText(pct .. "%")
-        floatDistFS:SetText(string.format("%.1f, %.1f  •  %d%%", st.x, st.y, pct))
-    end
-    floatSubFS:SetText(st.zone or "")
+local function MakePlanBtn(x, y, w, h, label, r, g, b, fn)
+    local btn = CreateFrame("Button", nil, planView)
+    btn:SetSize(w, h); btn:SetPoint("TOPLEFT", x, y)
+    btn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    btn:SetBackdropColor(r, g, b, 0.95); btn:SetBackdropBorderColor(1, 0.80, 0.28, 0.8)
+    local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); fs:SetPoint("CENTER"); fs:SetText(label)
+    btn:SetScript("OnClick", fn)
 end
-floatArrow:SetScript("OnUpdate", UpdateArrows)
-arrowFrame:SetScript("OnUpdate", function(self, elapsed)
-    if not floatArrow:IsShown() then UpdateArrows(self, elapsed) end
-end)
+MakePlanBtn(14, -96,  196, 30, "Básico: 2 PJs (250 AC/30d)", 0.14, 0.34, 0.58, function() SendApi("GUIDE_BUY|basic") end)
+MakePlanBtn(222, -96, 196, 30, "Pro: 5 PJs (450 AC/30d)",    0.78, 0.16, 0.20, function() SendApi("GUIDE_BUY|pro") end)
+MakePlanBtn(14, -136, 196, 26, "Asignar este PJ al cupo",    0.12, 0.42, 0.24, function() SendApi("GUIDE_ASSIGN") end)
+MakePlanBtn(222,-136, 196, 26, "Liberar cupo de este PJ",    0.22, 0.22, 0.28, function() SendApi("GUIDE_UNASSIGN|0") end)
+local slotsListFS = planView:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+slotsListFS:SetPoint("TOPLEFT", 14, -176); slotsListFS:SetWidth(404); slotsListFS:SetHeight(110)
+slotsListFS:SetJustifyH("LEFT"); slotsListFS:SetJustifyV("TOP"); slotsListFS:SetWordWrap(true)
 
-function _G.AkameGuide_Render()
-    local lvl = UnitLevel("player") or 1
-    local planTxt = (gState.plan == "pro") and "|cffffd100PLAN PRO|r" or ((gState.plan == "basic") and "|cff38bdf8PLAN BÁSICO|r" or "|cff94a3b8PRUEBA GRATIS (1–20)|r")
-    badgeFS:SetText(string.format("%s  •  Cupos: %d/%d  •  %d días  •  Saldo: %d AC", planTxt, gState.usedSlots, gState.maxSlots, gState.daysLeft, gState.acBalance))
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 5. Actualización de Flecha y Render Principal
+-- ─────────────────────────────────────────────────────────────────────────────
+local arrowT = 0
+floatArrow:SetScript("OnUpdate", function(_, elapsed)
+    arrowT = arrowT + (elapsed or 0)
+    if arrowT < 0.05 then return end
+    arrowT = 0
+    local route = GetActiveRoute()
+    local st = route[curStepIdx]
+    if not st then return end
 
-    local tips = {}
-    if GetXPExhaustion and (GetXPExhaustion() or 0) > 0 then table.insert(tips, "Descanso 200%") end
-    if gState.scaling == 1 then table.insert(tips, "Escalado (.modo)") end
-    if gState.warmode == 1 then table.insert(tips, "Warmode +15% XP") end
-    if gState.slow == 1 then table.insert(tips, "Lento 0.5x") end
-    buffBanner:SetText("Detectado: " .. (#tips > 0 and table.concat(tips, " · ") or "Modo Clásico x1 estándar"))
+    local meta = ACTION_META[st.a] or ACTION_META.A
+    local curZone = (GetRealZoneText and GetRealZoneText()) or ""
+    local sameZone = (curZone ~= "" and st.z and curZone:lower():find(st.z:sub(1, 7):lower(), 1, true))
+    local px, py = GetPlayerMapPosition("player")
 
-    for k, tb in pairs(tabs) do
-        if k == activeTab then
-            tb:SetBackdropColor(0.78, 0.16, 0.20, 0.95)
-            tb:SetBackdropBorderColor(1, 0.45, 0.45, 1)
+    if not sameZone and curZone ~= "" then
+        floatArrowTex:SetVertexColor(0.35, 0.78, 1.0, 1)
+        floatDistFS:SetText("Ir a: " .. (st.z or "") .. string.format(" (%.1f, %.1f)", st.x, st.y))
+    elseif not px or not py or (px == 0 and py == 0) then
+        floatDistFS:SetText("Abre el mapa")
+    else
+        local dx = (st.x / 100) - px
+        local dy = py - (st.y / 100)
+        local pct = math.floor(math.sqrt(dx * dx + dy * dy) * 100 + 0.5)
+        local rel = math.atan2(-dx, dy) - (GetPlayerFacing and GetPlayerFacing() or 0)
+        RotateTexture(floatArrowTex, rel)
+        if pct <= 3 then
+            floatArrowTex:SetVertexColor(0.20, 1.0, 0.45, 1)
+            floatDistFS:SetText("¡Aquí mismo! (" .. pct .. "%)")
         else
-            tb:SetBackdropColor(0.08, 0.09, 0.13, 0.95)
-            tb:SetBackdropBorderColor(0.22, 0.24, 0.32, 1)
+            floatArrowTex:SetVertexColor(1, 0.84, 0.14, 1)
+            floatDistFS:SetText(string.format("%s · %.1f, %.1f · %d%%", st.z, st.x, st.y, pct))
         end
     end
 
+    miniTitle:SetText(string.format("%s[%s]|r %s", meta.color, meta.tag, st.t or ""))
+    local log = activeLog[st.q]
+    if st.a == "C" and log and log.objs and #log.objs > 0 then
+        miniSub:SetText(log.objs[1])
+    else
+        miniSub:SetText((st.n or ""):sub(1, 70))
+    end
+end)
+
+function _G.AkameGuide_Render()
+    RefreshQuestState()
+    local lvl = UnitLevel("player") or 1
+    local route = GetActiveRoute()
+    local planTxt = (gState.plan == "pro") and "|cffffd100PLAN PRO|r" or ((gState.plan == "basic") and "|cff38bdf8PLAN BÁSICO|r" or "|cff94a3b8PRUEBA GRATIS (1–20)|r")
+    badgeFS:SetText(string.format("%s • %d/%d cupos • %dd • %d AC", planTxt, gState.usedSlots, gState.maxSlots, gState.daysLeft, gState.acBalance))
+
+    arrowBtn:SetBackdropColor(arrowEnabled and 0.22 or 0.08, arrowEnabled and 0.16 or 0.09, arrowEnabled and 0.04 or 0.13, 0.95)
+    autoBtn:SetBackdropColor(autoQuestEnabled and 0.08 or 0.08, autoQuestEnabled and 0.32 or 0.09, autoQuestEnabled and 0.16 or 0.13, 0.95)
+
+    local tips = {}
+    if GetXPExhaustion and (GetXPExhaustion() or 0) > 0 then table.insert(tips, "Descanso 200%") end
+    if gState.scaling == 1 then table.insert(tips, "Escalado") end
+    if gState.warmode == 1 then table.insert(tips, "Warmode +15% XP") end
+    if gState.slow == 1 then table.insert(tips, "Lento 0.5x") end
+    table.insert(tips, "Auto-Q: " .. (autoQuestEnabled and "|cff22c55eON|r" or "|cff94a3b8OFF|r"))
+    buffBanner:SetText(table.concat(tips, " · ") .. " · " .. #route .. " pasos cargados")
+
+    for k, tb in pairs(tabs) do
+        tb:SetBackdropColor(k == activeTab and 0.78 or 0.08, k == activeTab and 0.16 or 0.09, k == activeTab and 0.20 or 0.13, 0.95)
+    end
     routeView:Hide(); skillsView:Hide(); profsView:Hide(); planView:Hide()
 
     if activeTab == "route" then
         routeView:Show()
-        local route = GetActiveRoute()
-        local st = ResolveStep(route, curStepIdx)
-        stepTitle:SetText(string.format("[%d/%d] %s", curStepIdx, #route, st.title))
-        stepZone:SetText(string.format("Zona: %s  (%.1f, %.1f)", st.zone, st.x, st.y))
-        if CanAccessTier(st.req) then
-            stepDesc:SetText(st.desc)
-            lockOverlayFS:SetText("")
+        local st = route[curStepIdx] or route[1]
+        if not st then return end
+        local meta = ACTION_META[st.a] or ACTION_META.A
+        stepBadge:SetText(string.format("%s[%s]|r  Paso %d / %d  •  Misión #%d  •  Nvl %d+", meta.color, meta.tag, curStepIdx, #route, st.q or 0, st.l or 1))
+        stepTitle:SetText(st.t or "")
+        stepZone:SetText(string.format("%s  (%.1f, %.1f)", st.z or "", st.x or 0, st.y or 0))
+        if CanAccessTier(st.r) then
+            local log = activeLog[st.q]
+            if st.a == "C" and log and log.objs and #log.objs > 0 then
+                stepDesc:SetText(table.concat(log.objs, "\n") .. "\n|cff94a3b8" .. (st.n or "") .. "|r")
+            else
+                stepDesc:SetText(st.n or "")
+            end
         else
-            stepDesc:SetText("Esta ruta de nivel " .. st.minL .. "–" .. st.maxL .. " requiere tener un Plan Básico (2 PJs) o Pro (5 PJs) activo con este personaje asignado.")
-            lockOverlayFS:SetText("Abre la pestaña 'Mi Plan' para activar con Akame Coins.")
+            stepDesc:SetText("|cffff5555Bloqueado desde Nivel 21.|r Activa el Plan Básico (250 AC / 2 PJs) o Pro (450 AC / 5 PJs) en la pestaña 'Mi Plan'.")
+        end
+
+        for i = 1, 5 do
+            local idx = curStepIdx + i
+            local ns = route[idx]
+            local row = qRows[i]
+            if ns then
+                local nm = ACTION_META[ns.a] or ACTION_META.A
+                local doneTag = IsStepDone(ns) and " |cff22c55e(Hecha)|r" or ""
+                row.fs:SetText(string.format("%s[%s]|r %s |cff64748b(%s)|r%s", nm.color, nm.tag:sub(1,1), (ns.t or ""):sub(1, 34), ns.z or "", doneTag))
+                row:SetScript("OnClick", function() curStepIdx = idx; _G.AkameGuide_Render() end)
+                row:Show()
+            else
+                row:Hide()
+            end
         end
     elseif activeTab == "skills" then
         skillsView:Show()
         local _, cls = UnitClass("player")
         local cTip = CLASS_TIPS[cls or "PALADIN"] or CLASS_TIPS.PALADIN
         if lvl > 20 and not CanAccessTier("basic") then
-            skillsText:SetText("|cffff5555Bloqueado desde Nivel 21.|r Activa el |cff38bdf8Plan Básico (250 AC)|r o |cffffd100Plan Pro (450 AC)|r en 'Mi Plan' para desbloquear builds y guía completa de habilidades.")
+            skillsText:SetText("|cffff5555Bloqueado desde Nivel 21.|r Activa el |cff38bdf8Plan Básico (250 AC)|r o |cffffd100Plan Pro (450 AC)|r en 'Mi Plan'.")
         else
-            skillsText:SetText("|cffffd100RECOMENDACIÓN PARA TU CLASE (NIVEL " .. lvl .. ")|r\n\n" .. cTip .. "\n\n|cff38bdf8Hitos de Instructor:|r\n• Nvl 10: Elige tu rama de talentos principal.\n• Nvl 20: Equitación 60% + habilidades clave.\n• Nvl 40: Montura rápida 100% + talento cumbre.\n• Nvl 60/70: Vuelo Terrallende y Rasganorte.\n• Nvl 77: Vuelo en Clima Frío (Dalaran).")
+            skillsText:SetText("|cffffd100RECOMENDACIÓN DE CLASE (NIVEL " .. lvl .. ")|r\n\n" .. cTip .. "\n\n|cff38bdf8Hitos de Instructor:|r\n• Nvl 10: Elige tu rama de talentos.\n• Nvl 20: Equitación 60% + skills clave.\n• Nvl 40: Montura rápida 100% + talento cumbre.\n• Nvl 60/70: Vuelo Terrallende / Rasganorte.\n• Nvl 77: Vuelo en Clima Frío (Dalaran).")
         end
     elseif activeTab == "profs" then
         profsView:Show()
         local pf = PROFESSIONS_GUIDE[profIdx]
-        profHeader:SetText(string.format("PROFESIONES 1–450  (%d/%d): %s", profIdx, #PROFESSIONS_GUIDE, pf.name))
-        if CanAccessTier("pro") then
-            profBody:SetText(pf.steps .. "\n\n|cff22c55eTip Akame:|r Aprovecha las Bolsas y Packs de la Tienda (/tienda) para ahorrar tiempo de farmeo.")
-        else
-            profBody:SetText("|cffff5555Exclusivo Plan Pro (5 PJs — 450 AC / 30 días).|r\n\nDesbloquea las 10 guías paso a paso de Profesiones 1–450 y rutas de farmeo desde la pestaña 'Mi Plan'.")
-        end
+        profHeader:SetText(string.format("PROFESIONES 1–450 (%d/%d): %s", profIdx, #PROFESSIONS_GUIDE, pf.name))
+        profBody:SetText(CanAccessTier("pro")
+            and (pf.steps .. "\n\n|cff22c55eTip Akame:|r Aprovecha las Bolsas y Packs de /tienda o /p2p.")
+            or "|cffff5555Exclusivo Plan Pro (5 PJs — 450 AC / 30 días).|r\n\nDesbloquea las 10 guías 1–450 desde 'Mi Plan'.")
     elseif activeTab == "plan" then
         planView:Show()
         planInfoFS:SetText(string.format(
-            "Estado: %s  |  Días restantes: |cffffffff%d|r\nCupos usados: |cffffffff%d / %d|r  |  Este PJ: %s\nSaldo disponible: |cffffd100%d Akame Coins|r",
+            "Estado: %s  |  Días: |cffffffff%d|r\nCupos: |cffffffff%d / %d|r  |  Este PJ: %s\nSaldo: |cffffd100%d Akame Coins|r",
             planTxt, gState.daysLeft, gState.usedSlots, gState.maxSlots,
             gState.assigned and "|cff22c55eASIGNADO|r" or "|cffef4444No asignado|r",
             gState.acBalance
         ))
         local lines = { "|cffffd100Personajes asignados:|r" }
-        if #gState.slotList == 0 then
-            table.insert(lines, "  (Ninguno todavía — haz clic en 'Asignar este PJ al cupo')")
-        else
-            for _, s in ipairs(gState.slotList) do
-                table.insert(lines, "  • " .. s)
-            end
-        end
+        if #gState.slotList == 0 then table.insert(lines, "  (Ninguno aún — pulsa 'Asignar este PJ al cupo')")
+        else for _, s in ipairs(gState.slotList) do table.insert(lines, "  • " .. s) end end
         slotsListFS:SetText(table.concat(lines, "\n"))
     end
 end
@@ -667,11 +539,11 @@ function _G.AkameGuide_Toggle()
     if frame:IsShown() then
         frame:Hide()
     else
-        local lvl = UnitLevel("player") or 1
-        local route = GetActiveRoute()
-        for i, st in ipairs(route) do
-            if lvl >= st.minL and lvl <= st.maxL then curStepIdx = i; break end
+        if AkameCoreDB and AkameCoreDB.guideAutoQuest ~= nil then
+            autoQuestEnabled = AkameCoreDB.guideAutoQuest
         end
+        if QueryQuestsCompleted then pcall(QueryQuestsCompleted) end
+        JumpToNextIncomplete(curStepIdx == 1)
         frame:Show()
         if arrowEnabled then floatArrow:Show() end
         planStatusFS:SetText("")
@@ -680,15 +552,52 @@ function _G.AkameGuide_Toggle()
     end
 end
 
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 6. Eventos de Auto-Avance y Auto-Quest (estilo Factoruide)
+-- ─────────────────────────────────────────────────────────────────────────────
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("CHAT_MSG_ADDON")
 ev:RegisterEvent("PLAYER_LEVEL_UP")
-ev:SetScript("OnEvent", function(_, event, prefix, msg)
-    if event == "PLAYER_LEVEL_UP" and frame:IsShown() then
-        _G.AkameGuide_Render()
+ev:RegisterEvent("QUEST_LOG_UPDATE")
+ev:RegisterEvent("QUEST_ACCEPTED")
+ev:RegisterEvent("QUEST_QUERY_COMPLETE")
+ev:RegisterEvent("QUEST_DETAIL")
+ev:RegisterEvent("QUEST_PROGRESS")
+ev:RegisterEvent("QUEST_COMPLETE")
+ev:SetScript("OnEvent", function(_, event, arg1, arg2)
+    if event == "QUEST_DETAIL" then
+        if autoQuestEnabled and not IsShiftKeyDown() and floatArrow:IsShown() then
+            local qID = GetQuestID and GetQuestID() or 0
+            local st = GetActiveRoute()[curStepIdx]
+            if st and st.a == "A" and (qID == 0 or qID == st.q) then
+                AcceptQuest()
+            end
+        end
+        return
+    elseif event == "QUEST_PROGRESS" then
+        if autoQuestEnabled and not IsShiftKeyDown() and IsQuestCompletable and IsQuestCompletable() and floatArrow:IsShown() then
+            CompleteQuest()
+        end
+        return
+    elseif event == "QUEST_COMPLETE" then
+        if autoQuestEnabled and not IsShiftKeyDown() and GetNumQuestChoices and GetNumQuestChoices() <= 1 and floatArrow:IsShown() then
+            GetQuestReward(GetNumQuestChoices() == 1 and 1 or nil)
+        end
+        return
+    elseif event == "QUEST_LOG_UPDATE" or event == "QUEST_ACCEPTED" or event == "QUEST_QUERY_COMPLETE" or event == "PLAYER_LEVEL_UP" then
+        if frame:IsShown() or floatArrow:IsShown() then
+            RefreshQuestState()
+            local st = GetActiveRoute()[curStepIdx]
+            if st and IsStepDone(st) then
+                JumpToNextIncomplete(false)
+            end
+            if frame:IsShown() then _G.AkameGuide_Render() end
+        end
         return
     end
-    if prefix ~= PREFIX or not msg then return end
+
+    if event ~= "CHAT_MSG_ADDON" or arg1 ~= PREFIX or not arg2 then return end
+    local msg = arg2
     if msg:sub(1, 12) == "GUIDE_STATE|" then
         local p = { strsplit("|", msg) }
         gState.plan      = p[2] or "free"
@@ -719,6 +628,4 @@ end)
 SLASH_AKAMEGUIDE1 = "/guia"
 SLASH_AKAMEGUIDE2 = "/rutas"
 SLASH_AKAMEGUIDE3 = "/zygor"
-SlashCmdList["AKAMEGUIDE"] = function()
-    _G.AkameGuide_Toggle()
-end
+SlashCmdList["AKAMEGUIDE"] = function() _G.AkameGuide_Toggle() end
