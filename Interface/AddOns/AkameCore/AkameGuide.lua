@@ -106,6 +106,8 @@ local ZONE_TO_MAPINFO = {
     ["Darnassus"] = "Darnassis",
     ["Ciudad de Lunargenta"] = "SilvermoonCity",
     ["El Exodar"] = "TheExodar",
+    ["Las Estepas Ardientes"] = "BurningSteppes",
+    ["Las Mil Agujas"] = "ThousandNeedles",
 }
 
 local function IsMapMatchingZone(zoneName)

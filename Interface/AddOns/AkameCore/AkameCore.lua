@@ -465,7 +465,7 @@ mplusEv:SetScript("OnEvent", function(_, ev)
     if ev == "PLAYER_ENTERING_WORLD" then
         if not mplusAnnounced then
             mplusAnnounced = true
-            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[AkameCore v1.8.4]|r Comandos: /akame · /bp · /guia · /p2p · /tienda")
+            DEFAULT_CHAT_FRAME:AddMessage("|cffffd100[AkameCore v1.8.5]|r Comandos: /akame · /bp · /guia · /p2p · /tienda")
         end
         return
     end
