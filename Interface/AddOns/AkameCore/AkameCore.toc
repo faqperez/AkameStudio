@@ -2,7 +2,7 @@
 ## Title: |cffffd100Akame|r Core (Rasgos y Lealtad)
 ## Notes: Panel de Rasgos Custom del Servidor (Fe Inquebrantable, Raciales WC3, World PvP) y Puntos de Lealtad.
 ## Author: Akame Studio
-## Version: 1.8.3
+## Version: 1.8.4
 ## SavedVariablesPerCharacter: AkameCoreDB
 
 AkameCore.lua
