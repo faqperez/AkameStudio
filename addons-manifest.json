@@ -1,5 +1,5 @@
 {
-  "version": "2.0.25",
+  "version": "2.0.26",
   "addons": [
     {
       "id": "AkameCore",
@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Suite Nativa 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.2.15",
+      "version": "3.2.16",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
-      "description": "Suite Completa AkameUI v3.2.15: Pines/flecha recortados dentro del mapa, checkboxes fijos al pie y paneo real sin mover la camara.",
+      "description": "Suite Completa AkameUI v3.2.16: Hotfix IsWorldMapMini/GetWorldMapDB + pines recortados, checkboxes fijos al pie y paneo sin girar camara.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "9d7531a67f6519d3a61e2bd7e705f3424ff978b69f01df9032c53d06c2a9a999",
-      "size": 566709,
+      "sha256": "bfd1fcbc4de28c4833685b1f90009b412cef676a167607416f96341eb0e0748c",
+      "size": 566810,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
