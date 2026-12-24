@@ -1,5 +1,5 @@
 {
-  "version": "2.0.16",
+  "version": "2.0.17",
   "addons": [
     {
       "id": "AkameCore",
@@ -45,16 +45,16 @@
     },
     {
       "id": "AkameUI",
-      "name": "AkameUI (Port EllesmereUI 3.3.5a)",
+      "name": "AkameUI (Suite Nativa 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.2.6",
+      "version": "3.2.7",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
-      "description": "Suite Completa AkameUI v3.2.6: /aui, /auiedit, iconos de mision en nameplates corregidos, camara/zoom y Skins+.",
+      "description": "Suite Completa AkameUI v3.2.7: Mapa del Mundo movible con zoom rueda y reset (R), minimapa con zoom, /aui, /auiedit y Skins+.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "20d263336b4cdce4392f67d210314eb388a22d4dc8a70b3ad36885d51d58fc0f",
-      "size": 562778,
+      "sha256": "e83431d0dbd1d923a3b6ff87c37d8f340b111ea488335744c2f40eafb67be878",
+      "size": 565059,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
