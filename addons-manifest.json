@@ -1,5 +1,5 @@
 {
-  "version": "2.0.21",
+  "version": "2.0.22",
   "addons": [
     {
       "id": "AkameCore",
@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Suite Nativa 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.2.11",
+      "version": "3.2.12",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
-      "description": "Suite Completa AkameUI v3.2.11: Mapa en modo ventana (-) movible, zoom rueda (55%-145%), redibujo automatico de zona azul de mision y /mapreset.",
+      "description": "Suite Completa AkameUI v3.2.12: Mapa ventana sin textos superpuestos, zona azul sincronizada (delay 0.05s) y zoom real de zonas con la rueda.",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "d1e808d9b900a211c0f9c5027b4fef7600a928440ae2f844592d48e206260bda",
-      "size": 564184,
+      "sha256": "df9d61b81123c75da95e74c52c78645fd963c2b1ac8c60723b206e1dc648ab2f",
+      "size": 564779,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
