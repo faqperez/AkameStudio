@@ -1,5 +1,5 @@
 {
-  "version": "2.0.17",
+  "version": "2.0.18",
   "addons": [
     {
       "id": "AkameCore",
@@ -47,14 +47,14 @@
       "id": "AkameUI",
       "name": "AkameUI (Suite Nativa 3.3.5a)",
       "folder": "AkameUI",
-      "version": "3.2.7",
+      "version": "3.2.8",
       "category": "Interfaz / HUD",
       "required": false,
       "recommended": true,
-      "description": "Suite Completa AkameUI v3.2.7: Mapa del Mundo movible con zoom rueda y reset (R), minimapa con zoom, /aui, /auiedit y Skins+.",
+      "description": "Suite Completa AkameUI v3.2.8: Hotfix Mapa del Mundo (pantalla completa intacta + mover/zoom rueda seguro en modo ventana).",
       "downloadUrl": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip",
-      "sha256": "e83431d0dbd1d923a3b6ff87c37d8f340b111ea488335744c2f40eafb67be878",
-      "size": 565059,
+      "sha256": "d034ae1a6fabe8f08d34ba5f1946dd6a2b5ad262ac15324b289d131b141694b4",
+      "size": 564940,
       "url": "https://pub-c7a751e3c4634241af596f03eda483dc.r2.dev/wow/addons/AkameUI.zip"
     }
   ]
